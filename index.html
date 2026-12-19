@@ -46,11 +46,11 @@ button.del{background:#c0392b}
 <h2>🧾 Notun Entry</h2>
 <select id="shopSel"></select>
 <div class="row">
-<button type="button" class="opt gave sel" id="optPelam" onclick="setType('pelam')">You Gave</button>
-<button type="button" class="opt got" id="optDilam" onclick="setType('dilam')">You Got</button>
+<button type="button" class="opt gave sel" id="optGave" onclick="setType('dilam')">You Gave</button>
+<button type="button" class="opt got" id="optGot" onclick="setType('pelam')">You Got</button>
 </div>
 <button type="button" class="opt" id="optJhorti" onclick="setType('jhorti')">⚖️ Jhorti Jog</button>
-<input type="hidden" id="etype" value="pelam">
+<input type="hidden" id="etype" value="dilam">
 <input id="laal" type="number" placeholder="Koto Laal? - jemon 1000">
 <input id="note" placeholder="Note - jemon Churi 4 pis, Chalan 12">
 <button onclick="addEntry()">Entry Save Koro</button>
@@ -69,7 +69,7 @@ button.del{background:#c0392b}
 let data = JSON.parse(localStorage.getItem('sonaKhata')||'{"shops":[]}');
 let current = null;
 function save(){localStorage.setItem('sonaKhata',JSON.stringify(data));render();}
-function setType(t){document.getElementById('etype').value=t;['optPelam','optDilam','optJhorti'].forEach(id=>document.getElementById(id).classList.remove('sel'));document.getElementById(t=='pelam'?'optPelam':t=='dilam'?'optDilam':'optJhorti').classList.add('sel');}
+function setType(t){document.getElementById('etype').value=t;['optGave','optGot','optJhorti'].forEach(id=>document.getElementById(id).classList.remove('sel'));document.getElementById(t=='dilam'?'optGave':t=='pelam'?'optGot':'optJhorti').classList.add('sel');}
 function balOf(s){
 let p=0,d=0,j=0;
 s.entries.forEach(e=>{if(e.type=='pelam')p+=e.laal;if(e.type=='dilam')d+=e.laal;if(e.type=='jhorti')j+=e.laal;});
@@ -120,11 +120,11 @@ let s=data.shops[current],b=balOf(s);
 kc.style.display='block';
 document.getElementById('khataTitle').innerText='📒 '+s.name+' er Khata';
 document.getElementById('khataBal').innerHTML=balText(b.bal)
-+'<div style="font-size:13px;color:#666;font-weight:400">You Gave: '+b.pelam+' | You Got: '+b.dilam+' | Jhorti: '+b.jhorti+'</div>';
++'<div style="font-size:13px;color:#666;font-weight:400">You Gave: '+b.dilam+' | You Got: '+b.pelam+' | Jhorti: '+b.jhorti+'</div>';
 let eh='';
 s.entries.forEach(e=>{
-let lbl=e.type=='pelam'?'You Gave':e.type=='dilam'?'You Got':'⚖️ Jhorti';
-let cls=e.type=='pelam'?'in':e.type=='dilam'?'out':'jhor';
+let lbl=e.type=='pelam'?'You Got':e.type=='dilam'?'You Gave':'⚖️ Jhorti';
+let cls=e.type=='pelam'?'out':e.type=='dilam'?'in':'jhor';
 eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+(e.note||'')+'<br><small>'+e.date+'</small></span><b>'+e.laal+' Laal</b></div>';
 });
 document.getElementById('khataEntries').innerHTML=eh||'Kono entry nei.';
