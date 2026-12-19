@@ -122,6 +122,7 @@ let current = null;
 let calcVal='';
 let lastReport='';
 function fmt(n){return (Math.round(n*100)/100).toFixed(2);}
+function bn2en(s){return String(s||'').replace(/[০১২৩৪৫৬৭৮৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d);});}
 function save(){localStorage.setItem('sonaKhata',JSON.stringify(data));render();}
 function setType(t){
 document.getElementById('etype').value=t;
@@ -145,7 +146,7 @@ catch(e){alert('Hisab ta thik kore lekho');}
 function cUse(){if(!calcVal)return;document.getElementById('laal').value=calcVal;}
 function entryDate(e){
 if(e.d)return e.d;
-if(e.date){let p=e.date.split('/');if(p.length==3)return p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');}
+if(e.date){let p=bn2en(e.date).split('/');if(p.length==3)return p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');}
 return '';
 }
 function balOf(s){
