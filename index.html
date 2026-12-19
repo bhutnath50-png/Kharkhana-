@@ -18,7 +18,7 @@ button.del{background:#c0392b}
 .row>*{flex:1}
 .bal{font-size:20px;font-weight:800;text-align:center;margin:6px 0}
 .green{color:#1e8449}.red{color:#c0392b}.grey{color:#666}
-.entry{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #eee;font-size:14px}
+.entry{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #eee;font-size:14px;gap:6px}
 .shop{cursor:pointer}
 .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;color:#fff}
 .in{background:#e74c3c}.out{background:#27ae60}.jhor{background:#e67e22}
@@ -26,6 +26,9 @@ button.del{background:#c0392b}
 .opt.gave{background:#e74c3c;color:#fff}
 .opt.got{background:#27ae60;color:#fff}
 .opt.sel{opacity:.55}
+.mini{width:auto;padding:5px 9px;font-size:12px;margin:2px}
+.mini.edit{background:#2980b9}
+.mini.del{background:#c0392b}
 </style>
 </head>
 <body>
@@ -99,6 +102,20 @@ function deleteShop(){
 if(!confirm('Ei dokan er sob hisab muche jabe, pakka?'))return;
 data.shops.splice(current,1);current=null;save();
 }
+function delEntry(si,ei){
+if(!confirm('Ei entry ta muche debo?'))return;
+data.shops[si].entries.splice(ei,1);save();
+}
+function editEntry(si,ei){
+let e=data.shops[si].entries[ei];
+data.shops[si].entries.splice(ei,1);save();
+document.getElementById('shopSel').value=si;
+setType(e.type);
+document.getElementById('laal').value=e.laal;
+document.getElementById('note').value=e.note||'';
+current=si;
+window.scrollTo(0,0);
+}
 function render(){
 let sel=document.getElementById('shopSel');sel.innerHTML='';
 data.shops.forEach((s,i)=>{sel.innerHTML+='<option value="'+i+'">'+s.name+'</option>';});
@@ -122,10 +139,10 @@ document.getElementById('khataTitle').innerText='📒 '+s.name+' er Khata';
 document.getElementById('khataBal').innerHTML=balText(b.bal)
 +'<div style="font-size:13px;color:#666;font-weight:400">You Gave: '+b.dilam+' | You Got: '+b.pelam+' | Jhorti: '+b.jhorti+'</div>';
 let eh='';
-s.entries.forEach(e=>{
+s.entries.forEach((e,ei)=>{
 let lbl=e.type=='pelam'?'You Got':e.type=='dilam'?'You Gave':'⚖️ Jhorti';
 let cls=e.type=='pelam'?'out':e.type=='dilam'?'in':'jhor';
-eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+(e.note||'')+'<br><small>'+e.date+'</small></span><b>'+e.laal+' Laal</b></div>';
+eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+(e.note||'')+'<br><small>'+e.date+'</small></span><span style="text-align:right"><b>'+e.laal+' Laal</b><br><button class="mini edit" onclick="editEntry('+current+','+ei+')">✏️ Edit</button> <button class="mini del" onclick="delEntry('+current+','+ei+')">🗑️ Delete</button></span></div>';
 });
 document.getElementById('khataEntries').innerHTML=eh||'Kono entry nei.';
 }else kc.style.display='none';
