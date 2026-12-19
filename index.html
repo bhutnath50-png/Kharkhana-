@@ -21,9 +21,11 @@ button.del{background:#c0392b}
 .entry{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #eee;font-size:14px}
 .shop{cursor:pointer}
 .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;color:#fff}
-.in{background:#1e8449}.out{background:#2980b9}.jhor{background:#e67e22}
+.in{background:#e74c3c}.out{background:#27ae60}.jhor{background:#e67e22}
 .opt{background:#eee;color:#333}
-.opt.sel{background:#B8860B;color:#fff}
+.opt.gave{background:#e74c3c;color:#fff}
+.opt.got{background:#27ae60;color:#fff}
+.opt.sel{opacity:.55}
 </style>
 </head>
 <body>
@@ -44,8 +46,8 @@ button.del{background:#c0392b}
 <h2>🧾 Notun Entry</h2>
 <select id="shopSel"></select>
 <div class="row">
-<button type="button" class="opt sel" id="optPelam" onclick="setType('pelam')">📥 Tumi Diyecho</button>
-<button type="button" class="opt" id="optDilam" onclick="setType('dilam')">📤 Tumi Niyecho</button>
+<button type="button" class="opt gave sel" id="optPelam" onclick="setType('pelam')">You Gave</button>
+<button type="button" class="opt got" id="optDilam" onclick="setType('dilam')">You Got</button>
 </div>
 <button type="button" class="opt" id="optJhorti" onclick="setType('jhorti')">⚖️ Jhorti Jog</button>
 <input type="hidden" id="etype" value="pelam">
@@ -118,10 +120,10 @@ let s=data.shops[current],b=balOf(s);
 kc.style.display='block';
 document.getElementById('khataTitle').innerText='📒 '+s.name+' er Khata';
 document.getElementById('khataBal').innerHTML=balText(b.bal)
-+'<div style="font-size:13px;color:#666;font-weight:400">Pelam: '+b.pelam+' | Dilam: '+b.dilam+' | Jhorti: '+b.jhorti+'</div>';
++'<div style="font-size:13px;color:#666;font-weight:400">You Gave: '+b.pelam+' | You Got: '+b.dilam+' | Jhorti: '+b.jhorti+'</div>';
 let eh='';
 s.entries.forEach(e=>{
-let lbl=e.type=='pelam'?'📥 Tumi Diyecho':e.type=='dilam'?'📤 Tumi Niyecho':'⚖️ Jhorti';
+let lbl=e.type=='pelam'?'You Gave':e.type=='dilam'?'You Got':'⚖️ Jhorti';
 let cls=e.type=='pelam'?'in':e.type=='dilam'?'out':'jhor';
 eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+(e.note||'')+'<br><small>'+e.date+'</small></span><b>'+e.laal+' Laal</b></div>';
 });
