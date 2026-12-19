@@ -36,6 +36,12 @@ button.del{background:#c0392b}
 #calcDisp{background:#fffbe8;text-align:right;font-size:20px;font-weight:700}
 .calcBtn{background:#6c5b2e}
 .shopBal{font-size:18px;font-weight:800}
+.rptBtn{background:#2c3e50}
+.waBtn{background:#25D366}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid #eee;padding:6px 2px;text-align:left}
+th{background:#FFF8E7}
+@media print{body *{visibility:hidden}#reportArea,#reportArea *{visibility:visible}#reportArea{position:absolute;left:0;top:0;width:100%;display:block!important}}
 </style>
 </head>
 <body>
@@ -92,12 +98,29 @@ button.del{background:#c0392b}
 <h2 id="khataTitle">📒 Khata</h2>
 <div class="bal" id="khataBal"></div>
 <div id="khataEntries"></div>
+<div class="row">
+<button class="rptBtn" onclick="openReport()">📊 Report</button>
 <button class="small del" onclick="deleteShop()">Ei Dokan Delete</button>
+</div>
+<div id="reportBox" style="display:none">
+<h2>📊 Report - Date Select Koro</h2>
+<div class="row">
+<div><small>Kon Date Theke</small><input type="date" id="fromDate"></div>
+<div><small>Kon Date Obdhi</small><input type="date" id="toDate"></div>
+</div>
+<button onclick="makeReport()">Report Banau</button>
+<div id="reportArea" style="display:none"></div>
+<div class="row" id="reportBtns" style="display:none">
+<button onclick="window.print()">🖨️ PDF Download</button>
+<button class="waBtn" onclick="shareWA()">📲 WhatsApp e Pathao</button>
+</div>
+</div>
 </div>
 <script>
 let data = JSON.parse(localStorage.getItem('sonaKhata')||'{"shops":[]}');
 let current = null;
 let calcVal='';
+let lastReport='';
 function fmt(n){return (Math.round(n*100)/100).toFixed(2);}
 function save(){localStorage.setItem('sonaKhata',JSON.stringify(data));render();}
 function setType(t){
@@ -120,6 +143,11 @@ try{let r=Function('"use strict";return ('+calcVal+')')();calcVal=String(Math.ro
 catch(e){alert('Hisab ta thik kore lekho');}
 }
 function cUse(){if(!calcVal)return;document.getElementById('laal').value=calcVal;}
+function entryDate(e){
+if(e.d)return e.d;
+if(e.date){let p=e.date.split('/');if(p.length==3)return p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');}
+return '';
+}
 function balOf(s){
 let p=0,d=0,j=0;
 s.entries.forEach(e=>{
@@ -153,7 +181,7 @@ let s=data.shops[si];
 let t=document.getElementById('etype').value;
 let j=(t=='dilam')?(parseFloat(document.getElementById('jhortiIn').value)||0):0;
 let now=new Date();
-s.entries.unshift({type:t,laal:l,jhorti:j,note:document.getElementById('note').value,date:now.toLocaleDateString('bn-IN'),time:now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});
+s.entries.unshift({type:t,laal:l,jhorti:j,note:document.getElementById('note').value,d:now.toISOString().slice(0,10),date:now.toLocaleDateString('bn-IN'),time:now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});
 document.getElementById('laal').value='';document.getElementById('jhortiIn').value='';document.getElementById('note').value='';
 current=+si;save();
 }
@@ -175,6 +203,44 @@ document.getElementById('jhortiIn').value=e.jhorti||'';
 document.getElementById('note').value=e.note||'';
 current=si;
 window.scrollTo(0,0);
+}
+function openReport(){
+let rb=document.getElementById('reportBox');
+rb.style.display=(rb.style.display=='none')?'block':'none';
+let today=new Date().toISOString().slice(0,10);
+let first=today.slice(0,8)+'01';
+if(!document.getElementById('fromDate').value)document.getElementById('fromDate').value=first;
+if(!document.getElementById('toDate').value)document.getElementById('toDate').value=today;
+}
+function makeReport(){
+let s=data.shops[current];
+let f=document.getElementById('fromDate').value;
+let t=document.getElementById('toDate').value;
+if(!f||!t)return alert('2 to datei dao');
+let list=s.entries.filter(e=>{let d=entryDate(e);return d>=f&&d<=t;}).reverse();
+let gave=0,got=0,jh=0;
+let rows='';
+list.forEach(e=>{
+let tot=e.laal+(e.jhorti||0);
+let lbl=e.type=='pelam'?'You Got':e.type=='dilam'?'You Gave':'Jhorti';
+if(e.type=='pelam')got+=e.laal;
+if(e.type=='dilam'){gave+=e.laal;jh+=(e.jhorti||0);}
+if(e.type=='jhorti')jh+=e.laal;
+rows+='<tr><td>'+(e.date||'')+' '+(e.time||'')+'</td><td>'+lbl+'</td><td>'+(e.note||'')+'</td><td style="text-align:right">'+fmt(tot)+'</td></tr>';
+});
+let bal=got-gave-jh;
+let balTxt=bal>0?'You Will Give: '+fmt(bal)+' Laal':bal<0?'You Will Get: '+fmt(-bal)+' Laal':'Hisab Clear';
+let html='<h2>🏭 Sona Khata - Report</h2><p><b>Dokan:</b> '+s.name+'<br><b>Period:</b> '+f+' theke '+t+'<br><b>Total Entry:</b> '+list.length+' ta</p>'
++'<table><tr><th>Date / Time</th><th>Type</th><th>Note</th><th style="text-align:right">Laal</th></tr>'+(rows||'<tr><td colspan="4">Ei date e kono entry nei</td></tr>')+'</table>'
++'<p style="margin-top:10px"><b>You Gave:</b> '+fmt(gave)+' Laal<br><b>You Got:</b> '+fmt(got)+' Laal<br><b>Jhorti:</b> '+fmt(jh)+' Laal<br><b>Balance:</b> '+balTxt+'</p>';
+document.getElementById('reportArea').innerHTML=html;
+document.getElementById('reportArea').style.display='block';
+document.getElementById('reportBtns').style.display='flex';
+lastReport='🏭 Sona Khata Report\nDokan: '+s.name+'\nPeriod: '+f+' theke '+t+'\nTotal Entry: '+list.length+' ta\nYou Gave: '+fmt(gave)+' Laal\nYou Got: '+fmt(got)+' Laal\nJhorti: '+fmt(jh)+' Laal\nBalance: '+balTxt;
+}
+function shareWA(){
+if(!lastReport)return alert('Age Report Banau');
+window.open('https://wa.me/?text='+encodeURIComponent(lastReport),'_blank');
 }
 function render(){
 let sel=document.getElementById('shopSel');sel.innerHTML='';
