@@ -22,6 +22,8 @@ button.del{background:#c0392b}
 .shop{cursor:pointer}
 .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;color:#fff}
 .in{background:#1e8449}.out{background:#2980b9}.jhor{background:#e67e22}
+.opt{background:#eee;color:#333}
+.opt.sel{background:#B8860B;color:#fff}
 </style>
 </head>
 <body>
@@ -41,11 +43,12 @@ button.del{background:#c0392b}
 <div class="card">
 <h2>🧾 Notun Entry</h2>
 <select id="shopSel"></select>
-<select id="etype">
-<option value="pelam">📥 Sona Pelam (Dokan dilo)</option>
-<option value="dilam">📤 Toiri Dilam (Dokan ke ferot)</option>
-<option value="jhorti">⚖️ Jhorti Jog</option>
-</select>
+<div class="row">
+<button type="button" class="opt sel" id="optPelam" onclick="setType('pelam')">📥 Tumi Diyecho</button>
+<button type="button" class="opt" id="optDilam" onclick="setType('dilam')">📤 Tumi Niyecho</button>
+</div>
+<button type="button" class="opt" id="optJhorti" onclick="setType('jhorti')">⚖️ Jhorti Jog</button>
+<input type="hidden" id="etype" value="pelam">
 <input id="laal" type="number" placeholder="Koto Laal? - jemon 1000">
 <input id="note" placeholder="Note - jemon Churi 4 pis, Chalan 12">
 <button onclick="addEntry()">Entry Save Koro</button>
@@ -64,6 +67,7 @@ button.del{background:#c0392b}
 let data = JSON.parse(localStorage.getItem('sonaKhata')||'{"shops":[]}');
 let current = null;
 function save(){localStorage.setItem('sonaKhata',JSON.stringify(data));render();}
+function setType(t){document.getElementById('etype').value=t;['optPelam','optDilam','optJhorti'].forEach(id=>document.getElementById(id).classList.remove('sel'));document.getElementById(t=='pelam'?'optPelam':t=='dilam'?'optDilam':'optJhorti').classList.add('sel');}
 function balOf(s){
 let p=0,d=0,j=0;
 s.entries.forEach(e=>{if(e.type=='pelam')p+=e.laal;if(e.type=='dilam')d+=e.laal;if(e.type=='jhorti')j+=e.laal;});
@@ -117,7 +121,7 @@ document.getElementById('khataBal').innerHTML=balText(b.bal)
 +'<div style="font-size:13px;color:#666;font-weight:400">Pelam: '+b.pelam+' | Dilam: '+b.dilam+' | Jhorti: '+b.jhorti+'</div>';
 let eh='';
 s.entries.forEach(e=>{
-let lbl=e.type=='pelam'?'📥 Pelam':e.type=='dilam'?'📤 Dilam':'⚖️ Jhorti';
+let lbl=e.type=='pelam'?'📥 Tumi Diyecho':e.type=='dilam'?'📤 Tumi Niyecho':'⚖️ Jhorti';
 let cls=e.type=='pelam'?'in':e.type=='dilam'?'out':'jhor';
 eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+(e.note||'')+'<br><small>'+e.date+'</small></span><b>'+e.laal+' Laal</b></div>';
 });
