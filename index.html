@@ -85,6 +85,7 @@ button.del{background:#c0392b}
 </div>
 <div class="card">
 <h2>🏪 Dokan List</h2>
+<input id="shopSearch" placeholder="🔍 Dokan khujo - naam likho" oninput="render()">
 <div id="shopList"></div>
 </div>
 <div class="card" id="khataCard" style="display:none">
@@ -150,7 +151,8 @@ if(si===''||!l)return alert('Dokan ar Laal 2 toi dao');
 let s=data.shops[si];
 let t=document.getElementById('etype').value;
 let j=(t=='dilam')?(parseFloat(document.getElementById('jhortiIn').value)||0):0;
-s.entries.unshift({type:t,laal:l,jhorti:j,note:document.getElementById('note').value,date:new Date().toLocaleDateString('bn-IN')});
+let now=new Date();
+s.entries.unshift({type:t,laal:l,jhorti:j,note:document.getElementById('note').value,date:now.toLocaleDateString('bn-IN'),time:now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});
 document.getElementById('laal').value='';document.getElementById('jhortiIn').value='';document.getElementById('note').value='';
 current=+si;save();
 }
@@ -177,12 +179,16 @@ function render(){
 let sel=document.getElementById('shopSel');sel.innerHTML='';
 data.shops.forEach((s,i)=>{sel.innerHTML+='<option value="'+i+'">'+s.name+'</option>';});
 let td=0,tp=0;
+let q=(document.getElementById('shopSearch').value||'').toLowerCase();
 let html='';
 data.shops.forEach((s,i)=>{
 let b=balOf(s);
 if(b.bal>0)td+=b.bal;else tp+=(-b.bal);
+if(q&&s.name.toLowerCase().indexOf(q)==-1)return;
+let last=s.entries[0];
+let lastTxt=last?(last.time||''):'Kono entry nei';
 html+='<div class="entry shop" onclick="current='+i+';render()">'
-+'<span><b>'+s.name+'</b><br><small>'+s.entries.length+' ta entry</small></span>'
++'<span><b>'+s.name+'</b><br><small>🕐 '+lastTxt+'</small></span>'
 +'<span style="text-align:right">'+balNum(b.bal)+'</span></div>';
 });
 document.getElementById('shopList').innerHTML=html||'Kono dokan nei. Upor theke add koro.';
@@ -201,7 +207,7 @@ let lbl=e.type=='pelam'?'You Got':e.type=='dilam'?'You Gave':'⚖️ Jhorti';
 let cls=e.type=='pelam'?'out':e.type=='dilam'?'in':'jhor';
 let tot=e.laal+(e.jhorti||0);
 let jTxt=(e.jhorti)?'<br><small>Dilam '+e.laal+' + Jhorti '+e.jhorti+'</small>':'';
-eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+(e.note||'')+'<br><small>'+e.date+'</small></span><span style="text-align:right"><b>'+tot+' Laal</b>'+jTxt+'<br><button class="mini edit" onclick="editEntry('+current+','+ei+')">✏️ Edit</button> <button class="mini del" onclick="delEntry('+current+','+ei+')">🗑️ Delete</button></span></div>';
+eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+(e.note||'')+'<br><small>'+(e.date||'')+' '+(e.time||'')+'</small></span><span style="text-align:right"><b>'+tot+' Laal</b>'+jTxt+'<br><button class="mini edit" onclick="editEntry('+current+','+ei+')">✏️ Edit</button> <button class="mini del" onclick="delEntry('+current+','+ei+')">🗑️ Delete</button></span></div>';
 });
 document.getElementById('khataEntries').innerHTML=eh||'Kono entry nei.';
 }else kc.style.display='none';
