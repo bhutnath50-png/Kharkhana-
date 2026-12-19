@@ -43,8 +43,8 @@ button.del{background:#c0392b}
 <p style="text-align:center;color:#666;font-size:13px">Karkhana - Dokan Hisab | Sudhu LAAL e</p>
 <div class="card">
 <div class="row">
-<div style="text-align:center"><div class="grey" style="font-size:12px">You Will Give</div><div class="bal green" id="tDebo">0 Laal</div></div>
-<div style="text-align:center"><div class="grey" style="font-size:12px">You Will Get</div><div class="bal red" id="tPabo">0 Laal</div></div>
+<div style="text-align:center"><div class="grey" style="font-size:12px">You Will Give</div><div class="bal green" id="tDebo">0.00 Laal</div></div>
+<div style="text-align:center"><div class="grey" style="font-size:12px">You Will Get</div><div class="bal red" id="tPabo">0.00 Laal</div></div>
 </div>
 </div>
 <div class="card">
@@ -98,6 +98,7 @@ button.del{background:#c0392b}
 let data = JSON.parse(localStorage.getItem('sonaKhata')||'{"shops":[]}');
 let current = null;
 let calcVal='';
+function fmt(n){return (Math.round(n*100)/100).toFixed(2);}
 function save(){localStorage.setItem('sonaKhata',JSON.stringify(data));render();}
 function setType(t){
 document.getElementById('etype').value=t;
@@ -115,7 +116,7 @@ function cPress(v){calcVal+=v;document.getElementById('calcDisp').value=calcVal;
 function cClear(){calcVal='';document.getElementById('calcDisp').value='';}
 function cBack(){calcVal=calcVal.slice(0,-1);document.getElementById('calcDisp').value=calcVal;}
 function cEq(){
-try{let r=Function('"use strict";return ('+calcVal+')')();calcVal=String(r);document.getElementById('calcDisp').value=calcVal;}
+try{let r=Function('"use strict";return ('+calcVal+')')();calcVal=String(Math.round(r*100)/100);document.getElementById('calcDisp').value=calcVal;}
 catch(e){alert('Hisab ta thik kore lekho');}
 }
 function cUse(){if(!calcVal)return;document.getElementById('laal').value=calcVal;}
@@ -129,14 +130,14 @@ if(e.type=='jhorti')j+=e.laal;
 return {bal:p-d-j, pelam:p, dilam:d+j, jhorti:j};
 }
 function balText(b){
-if(b>0)return '<span class="green">You Will Give: '+b+' Laal</span>';
-if(b<0)return '<span class="red">You Will Get: '+(-b)+' Laal</span>';
+if(b>0)return '<span class="green">You Will Give: '+fmt(b)+' Laal</span>';
+if(b<0)return '<span class="red">You Will Get: '+fmt(-b)+' Laal</span>';
 return '<span class="grey">Hisab Clear ✅</span>';
 }
 function balNum(b){
-if(b>0)return '<span class="shopBal green">'+b+' Laal</span>';
-if(b<0)return '<span class="shopBal red">'+(-b)+' Laal</span>';
-return '<span class="shopBal grey">0 Laal</span>';
+if(b>0)return '<span class="shopBal green">'+fmt(b)+' Laal</span>';
+if(b<0)return '<span class="shopBal red">'+fmt(-b)+' Laal</span>';
+return '<span class="shopBal grey">0.00 Laal</span>';
 }
 function addShop(){
 let n=document.getElementById('shopName').value.trim();
@@ -192,22 +193,22 @@ html+='<div class="entry shop" onclick="current='+i+';render()">'
 +'<span style="text-align:right">'+balNum(b.bal)+'</span></div>';
 });
 document.getElementById('shopList').innerHTML=html||'Kono dokan nei. Upor theke add koro.';
-document.getElementById('tDebo').innerText=td+' Laal';
-document.getElementById('tPabo').innerText=tp+' Laal';
+document.getElementById('tDebo').innerText=fmt(td)+' Laal';
+document.getElementById('tPabo').innerText=fmt(tp)+' Laal';
 let kc=document.getElementById('khataCard');
 if(current!==null&&data.shops[current]){
 let s=data.shops[current],b=balOf(s);
 kc.style.display='block';
 document.getElementById('khataTitle').innerText='📒 '+s.name+' er Khata';
 document.getElementById('khataBal').innerHTML=balText(b.bal)
-+'<div style="font-size:13px;color:#666;font-weight:400">You Gave: '+b.dilam+' | You Got: '+b.pelam+' | Jhorti: '+b.jhorti+'</div>';
++'<div style="font-size:13px;color:#666;font-weight:400">You Gave: '+fmt(b.dilam)+' | You Got: '+fmt(b.pelam)+' | Jhorti: '+fmt(b.jhorti)+'</div>';
 let eh='';
 s.entries.forEach((e,ei)=>{
 let lbl=e.type=='pelam'?'You Got':e.type=='dilam'?'You Gave':'⚖️ Jhorti';
 let cls=e.type=='pelam'?'out':e.type=='dilam'?'in':'jhor';
 let tot=e.laal+(e.jhorti||0);
-let jTxt=(e.jhorti)?'<br><small>Dilam '+e.laal+' + Jhorti '+e.jhorti+'</small>':'';
-eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+(e.note||'')+'<br><small>'+(e.date||'')+' '+(e.time||'')+'</small></span><span style="text-align:right"><b>'+tot+' Laal</b>'+jTxt+'<br><button class="mini edit" onclick="editEntry('+current+','+ei+')">✏️ Edit</button> <button class="mini del" onclick="delEntry('+current+','+ei+')">🗑️ Delete</button></span></div>';
+let jTxt=(e.jhorti)?'<br><small>Dilam '+fmt(e.laal)+' + Jhorti '+fmt(e.jhorti)+'</small>':'';
+eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+(e.note||'')+'<br><small>📅 '+(e.date||'')+' 🕐 '+(e.time||'')+'</small></span><span style="text-align:right"><b>'+fmt(tot)+' Laal</b>'+jTxt+'<br><button class="mini edit" onclick="editEntry('+current+','+ei+')">✏️ Edit</button> <button class="mini del" onclick="delEntry('+current+','+ei+')">🗑️ Delete</button></span></div>';
 });
 document.getElementById('khataEntries').innerHTML=eh||'Kono entry nei.';
 }else kc.style.display='none';
