@@ -64,6 +64,27 @@ th{background:#FFF8E7}
 <div style="text-align:center;font-size:14px">⚖️ Total Jhorti (Sob Dokan): <b style="color:#e67e22" id="tJhorti">0.00 Laal</b></div>
 </div>
 <div class="card">
+<h2>☁️ Cloud Save - Firebase (Net e Save)</h2>
+<p class="grey" style="font-size:13px">Data phone e na, Google er Firebase Cloud e save hobe. Jekono phone theke link khullei data pabe.</p>
+<input id="cloudURL" placeholder="Firebase Database URL - jemon https://sona-khata-default-rtdb.firebaseio.com">
+<input id="cloudKey" placeholder="Cloud Key - nijer secret code, jemon Sona123">
+<div class="row">
+<button onclick="saveCloudSettings()">☁️ Cloud Setting Save</button>
+<button class="rptBtn" onclick="cloudSave(true)">☁️ Ekhoni Cloud e Save</button>
+</div>
+<button onclick="loadFromCloud(true)">⬇️ Cloud theke Data Anbo</button>
+<p id="cloudStatus" class="grey" style="font-size:12px">Cloud setup kora nei</p>
+</div>
+<div class="card">
+<h2>💾 Data Backup - File</h2>
+<p class="grey" style="font-size:13px">Cloud er sathe sathe file backup o rekhe dao - aro safe.</p>
+<div class="row">
+<button onclick="exportData()">⬇️ Backup Download</button>
+<button class="rptBtn" onclick="document.getElementById('importFile').click()">📂 Backup Restore</button>
+</div>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+</div>
+<div class="card">
 <h2>📊 Sob Dokan er Report</h2>
 <div class="row">
 <div><small>Kon Date Theke</small><input type="date" id="allFrom"></div>
@@ -145,9 +166,79 @@ let current = null;
 let calcVal='';
 let lastReport='';
 let lastAllReport='';
+let cloudURL=(localStorage.getItem('sonaCloudURL')||'').replace(/\/$/,'');
+let cloudKey=localStorage.getItem('sonaCloudKey')||'';
+function cloudPath(){
+if(!cloudURL||!cloudKey)return '';
+return cloudURL+'/sonaKhata/'+encodeURIComponent(cloudKey)+'.json';
+}
+function cloudStatus(t){document.getElementById('cloudStatus').innerText=t;}
+function saveCloudSettings(){
+cloudURL=document.getElementById('cloudURL').value.trim().replace(/\/$/,'');
+cloudKey=document.getElementById('cloudKey').value.trim();
+if(!cloudURL||!cloudKey)return alert('Database URL ar Cloud Key 2 toi dao');
+if(cloudURL.indexOf('http')!==0)return alert('URL ta https:// diye suru hote hobe');
+localStorage.setItem('sonaCloudURL',cloudURL);
+localStorage.setItem('sonaCloudKey',cloudKey);
+cloudStatus('☁️ Cloud connect hoye gelo ✅ Ebar theke prottek entry auto Cloud e save hobe');
+cloudSave(true);
+}
+function cloudSave(manual){
+let p=cloudPath();
+if(!p)return;
+let stamp=Date.now();
+localStorage.setItem('sonaKhataTime',stamp);
+cloudStatus('☁️ Cloud e save hocche...');
+fetch(p,{method:'PUT',body:JSON.stringify({data:data,[STRIPPED]
+if(!r.ok)throw 0;
+cloudStatus('☁️ Cloud e save hoye gelo ✅ '+new Date(stamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}));
+if(manual)alert('Cloud e save hoye gelo ✅\nEbar jekono phone theke data pabe');
+}).catch(e=>{cloudStatus('⚠️ Cloud e save holo na - net / URL ta check koro');});
+}
+function loadFromCloud(manual){
+let p=cloudPath();
+if(!p){if(manual)alert('Age Cloud Setting Save koro');return;}
+cloudStatus('☁️ Cloud theke data ana hocche...');
+fetch(p).then(r=>r.json()).then(res=>{
+if(!res||!res.data||!res.data.shops){cloudStatus('☁️ Cloud e kono data nei - age Cloud e Save koro');if(manual)alert('Cloud e kono data pelam na');return;}
+let localTime=parseInt(localStorage.getItem('sonaKhataTime')||'0');
+if(!manual&&res.updated&&res.updated<=localTime){cloudStatus('☁️ Cloud e notun kichu nei');return;}
+if(manual&&!confirm('Cloud er data diye ekhon kar data bodle jabe. Pakka?'))return;
+data=res.data;
+localStorage.setItem('sonaKhataTime',res.updated||Date.now());
+localStorage.setItem('sonaKhata',JSON.stringify(data));
+current=null;render();
+cloudStatus('☁️ Cloud theke data chole eseche ✅');
+if(manual)alert('Cloud theke sob data chole eseche ✅');
+}).catch(e=>{cloudStatus('⚠️ Cloud theke ana gelo na - net / URL ta check koro');});
+}
 function fmt(n){return (Math.round(n*100)/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function bn2en(s){return String(s||'').replace(/[০১২৩৪৫৬৭৮৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d);});}
-function save(){localStorage.setItem('sonaKhata',JSON.stringify(data));render();}
+function save(){localStorage.setItem('sonaKhata',JSON.stringify(data));localStorage.setItem('sonaKhataTime',Date.now());render();cloudSave(false);}
+function exportData(){
+let blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+let a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='sona-khata-backup-'+new Date().toISOString().slice(0,10)+'.json';
+a.click();
+alert('Backup file download hoye gelo ✅\nEta WhatsApp / Drive e rekhe dao');
+}
+function importData(ev){
+let f=ev.target.files[0];
+if(!f)return;
+let r=new FileReader();
+r.onload=function(){
+try{
+let d=JSON.parse(r.result);
+if(!d.shops)throw 0;
+if(!confirm('Restore korle ekhon kar data r bodole backup er data chole asbe. Pakka?'))return;
+data=d;current=null;save();
+alert('Backup restore hoye gelo ✅ Sob data fire eseche');
+}catch(e){alert('Ei file ta thik backup file na');}
+};
+r.readAsText(f);
+ev.target.value='';
+}
 function setType(t){
 document.getElementById('etype').value=t;
 ['optGave','optGot'].forEach(id=>document.getElementById(id).classList.remove('sel'));
@@ -390,6 +481,9 @@ document.getElementById('khataEntries').innerHTML=eh||'Kono entry nei.';
 }else kc.style.display='none';
 }
 (function(){let today=new Date().toISOString().slice(0,10);document.getElementById('allFrom').value=today.slice(0,8)+'01';document.getElementById('allTo').value=today;})();
+document.getElementById('cloudURL').value=cloudURL;
+document.getElementById('cloudKey').value=cloudKey;
+if(cloudURL&&cloudKey){cloudStatus('☁️ Cloud connect kora ache - khullei Cloud theke notun data ana hobe');loadFromCloud(false);}
 render();
 </script>
 </body>
