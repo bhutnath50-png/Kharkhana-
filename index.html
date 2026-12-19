@@ -155,6 +155,7 @@ document.getElementById(t=='dilam'?'optGave':'optGot').classList.add('sel');
 document.getElementById('jhortiWrap').style.display=(t=='dilam')?'block':'none';
 document.getElementById('jhortiIn').style.display=(t=='dilam')?'block':'none';
 }
+function openShop(i){current=i;render();document.getElementById('shopSel').value=i;}
 function calcToggle(){
 let b=document.getElementById('calcBox');
 if(b.style.display=='none'){b.style.display='block';document.getElementById('calcBtn').innerText='🧮 Calculator Bondho';}
@@ -351,6 +352,7 @@ window.open('https://wa.me/?text='+encodeURIComponent(lastAllReport),'_blank');
 function render(){
 let sel=document.getElementById('shopSel');sel.innerHTML='';
 data.shops.forEach((s,i)=>{sel.innerHTML+='<option value="'+i+'">'+s.name+'</option>';});
+if(current!==null&&data.shops[current])sel.value=current;
 let td=0,tp=0,tj=0;
 let q=(document.getElementById('shopSearch').value||'').toLowerCase();
 let html='';
@@ -361,7 +363,7 @@ tj+=b.jhorti;
 if(q&&s.name.toLowerCase().indexOf(q)==-1)return;
 let last=s.entries[0];
 let lastTxt=last?(last.time||''):'Kono entry nei';
-html+='<div class="entry shop" onclick="current='+i+';render()">'
+html+='<div class="entry shop" onclick="openShop('+i+')">'
 +'<span><b>'+s.name+'</b><br><small>🕐 '+lastTxt+'</small></span>'
 +'<span style="text-align:right">'+balNum(b.bal)+'</span></div>';
 });
