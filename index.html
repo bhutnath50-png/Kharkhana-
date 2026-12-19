@@ -34,6 +34,7 @@ button.del{background:#c0392b}
 .calc button.op{background:#B8860B;color:#fff}
 .calc button.eq{background:#1e8449;color:#fff}
 #calcDisp{background:#fffbe8;text-align:right;font-size:20px;font-weight:700}
+.calcBtn{background:#6c5b2e}
 </style>
 </head>
 <body>
@@ -65,15 +66,20 @@ button.del{background:#c0392b}
 </div>
 <div id="jhortiWrap" class="grey" style="font-size:13px">Jhorti ta You Gave er sathe jog hoye jabe</div>
 <input id="note" placeholder="Note - jemon Churi 4 pis, Chalan 12">
-<h2>🧮 Calculator</h2>
+<button type="button" class="calcBtn" id="calcBtn" onclick="calcToggle()">🧮 Calculator Kholo</button>
+<div id="calcBox" style="display:none">
+<div class="row">
 <input id="calcDisp" readonly placeholder="0">
+<button type="button" class="mini del" onclick="cClear()">C</button>
+</div>
 <div class="calc">
 <button type="button" onclick="cPress('7')">7</button><button type="button" onclick="cPress('8')">8</button><button type="button" onclick="cPress('9')">9</button><button type="button" class="op" onclick="cPress('+')">+</button>
 <button type="button" onclick="cPress('4')">4</button><button type="button" onclick="cPress('5')">5</button><button type="button" onclick="cPress('6')">6</button><button type="button" class="op" onclick="cPress('-')">-</button>
 <button type="button" onclick="cPress('1')">1</button><button type="button" onclick="cPress('2')">2</button><button type="button" onclick="cPress('3')">3</button><button type="button" class="op" onclick="cPress('*')">×</button>
-<button type="button" onclick="cPress('0')">0</button><button type="button" onclick="cPress('.')">.</button><button type="button" onclick="cClear()">C</button><button type="button" class="eq" onclick="cEq()">=</button>
+<button type="button" onclick="cPress('0')">0</button><button type="button" onclick="cPress('.')">.</button><button type="button" onclick="cBack()">⌫</button><button type="button" class="eq" onclick="cEq()">=</button>
 </div>
 <button type="button" onclick="cUse()">⬆️ Calculator er Result Laal e Bosao</button>
+</div>
 <button onclick="addEntry()">Entry Save Koro</button>
 </div>
 <div class="card">
@@ -98,8 +104,14 @@ document.getElementById(t=='dilam'?'optGave':t=='pelam'?'optGot':'optJhorti').cl
 document.getElementById('jhortiWrap').style.display=(t=='dilam')?'block':'none';
 document.getElementById('jhortiIn').style.display=(t=='dilam')?'block':'none';
 }
+function calcToggle(){
+let b=document.getElementById('calcBox');
+if(b.style.display=='none'){b.style.display='block';document.getElementById('calcBtn').innerText='🧮 Calculator Bondho';}
+else{b.style.display='none';document.getElementById('calcBtn').innerText='🧮 Calculator Kholo';}
+}
 function cPress(v){calcVal+=v;document.getElementById('calcDisp').value=calcVal;}
 function cClear(){calcVal='';document.getElementById('calcDisp').value='';}
+function cBack(){calcVal=calcVal.slice(0,-1);document.getElementById('calcDisp').value=calcVal;}
 function cEq(){
 try{let r=Function('"use strict";return ('+calcVal+')')();calcVal=String(r);document.getElementById('calcDisp').value=calcVal;}
 catch(e){alert('Hisab ta thik kore lekho');}
