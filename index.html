@@ -74,8 +74,7 @@ th{background:#FFF8E7}
 </div>
 <button onclick="loadFromCloud(true)">⬇️ Cloud theke Data Anbo</button>
 <p id="cloudStatus" class="grey" style="font-size:12px">Cloud setup kora nei</p>
-</div>
-<div class="card">
+<hr style="border:none;border-top:1px dashed #ddd;margin:12px 0">
 <h2>💾 Data Backup - File</h2>
 <p class="grey" style="font-size:13px">Cloud er sathe sathe file backup o rekhe dao - aro safe.</p>
 <div class="row">
@@ -189,7 +188,7 @@ if(!p)return;
 let stamp=Date.now();
 localStorage.setItem('sonaKhataTime',stamp);
 cloudStatus('☁️ Cloud e save hocche...');
-let payload={data:data,updated:stamp};
+let payload={data:data,[STRIPPED]
 fetch(p,{method:'PUT',body:JSON.stringify(payload)}).then(function(r){
 if(!r.ok)throw 0;
 cloudStatus('☁️ Cloud e save hoye gelo ✅ '+new Date(stamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}));
