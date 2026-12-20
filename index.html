@@ -189,17 +189,18 @@ if(!p)return;
 let stamp=Date.now();
 localStorage.setItem('sonaKhataTime',stamp);
 cloudStatus('☁️ Cloud e save hocche...');
-fetch(p,{method:'PUT',body:JSON.stringify({data:data,[STRIPPED]
+let payload={data:data,updated:stamp};
+fetch(p,{method:'PUT',body:JSON.stringify(payload)}).then(function(r){
 if(!r.ok)throw 0;
 cloudStatus('☁️ Cloud e save hoye gelo ✅ '+new Date(stamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}));
 if(manual)alert('Cloud e save hoye gelo ✅\nEbar jekono phone theke data pabe');
-}).catch(e=>{cloudStatus('⚠️ Cloud e save holo na - net / URL ta check koro');});
+}).catch(function(e){cloudStatus('⚠️ Cloud e save holo na - net / URL ta check koro');});
 }
 function loadFromCloud(manual){
 let p=cloudPath();
 if(!p){if(manual)alert('Age Cloud Setting Save koro');return;}
 cloudStatus('☁️ Cloud theke data ana hocche...');
-fetch(p).then(r=>r.json()).then(res=>{
+fetch(p).then(function(r){return r.json();}).then(function(res){
 if(!res||!res.data||!res.data.shops){cloudStatus('☁️ Cloud e kono data nei - age Cloud e Save koro');if(manual)alert('Cloud e kono data pelam na');return;}
 let localTime=parseInt(localStorage.getItem('sonaKhataTime')||'0');
 if(!manual&&res.updated&&res.updated<=localTime){cloudStatus('☁️ Cloud e notun kichu nei');return;}
@@ -210,7 +211,7 @@ localStorage.setItem('sonaKhata',JSON.stringify(data));
 current=null;render();
 cloudStatus('☁️ Cloud theke data chole eseche ✅');
 if(manual)alert('Cloud theke sob data chole eseche ✅');
-}).catch(e=>{cloudStatus('⚠️ Cloud theke ana gelo na - net / URL ta check koro');});
+}).catch(function(e){cloudStatus('⚠️ Cloud theke ana gelo na - net / URL ta check koro');});
 }
 function fmt(n){return (Math.round(n*100)/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function bn2en(s){return String(s||'').replace(/[০১২৩৪৫৬৭৮৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d);});}
@@ -241,7 +242,7 @@ ev.target.value='';
 }
 function setType(t){
 document.getElementById('etype').value=t;
-['optGave','optGot'].forEach(id=>document.getElementById(id).classList.remove('sel'));
+['optGave','optGot'].forEach(function(id){document.getElementById(id).classList.remove('sel');});
 document.getElementById(t=='dilam'?'optGave':'optGot').classList.add('sel');
 document.getElementById('jhortiWrap').style.display=(t=='dilam')?'block':'none';
 document.getElementById('jhortiIn').style.display=(t=='dilam')?'block':'none';
@@ -273,7 +274,7 @@ return 0;
 }
 function balOf(s){
 let p=0,d=0,j=0;
-s.entries.forEach(e=>{
+s.entries.forEach(function(e){
 if(e.type=='pelam')p+=e.laal;
 if(e.type=='dilam'){d+=e.laal;j+=(e.jhorti||0);}
 if(e.type=='jhorti')j+=e.laal;
@@ -351,10 +352,10 @@ let f=document.getElementById('fromDate').value;
 let t=document.getElementById('toDate').value;
 if(!f||!t)return alert('2 to datei dao');
 let opening=0;
-s.entries.forEach(e=>{if(entryDate(e)<f)opening+=entryBal(e);});
-let list=s.entries.filter(e=>{let d=entryDate(e);return d>=f&&d<=t;}).reverse();
+s.entries.forEach(function(e){if(entryDate(e)<f)opening+=entryBal(e);});
+let list=s.entries.filter(function(e){let d=entryDate(e);return d>=f&&d<=t;}).reverse();
 let debit=0,credit=0,jh=0,run=opening,rows='';
-list.forEach(e=>{
+list.forEach(function(e){
 let tot=e.laal+(e.jhorti||0);
 let dr='',cr='';
 if(e.type=='pelam'){cr=fmt(tot);credit+=tot;}
@@ -400,9 +401,9 @@ let f=document.getElementById('allFrom').value;
 let t=document.getElementById('allTo').value;
 if(!f||!t)return alert('2 to datei dao');
 let opening=0,debit=0,credit=0,jh=0,rows='';
-data.shops.forEach(s=>{
+data.shops.forEach(function(s){
 let op=0,d=0,c=0,j=0;
-s.entries.forEach(e=>{
+s.entries.forEach(function(e){
 let dt=entryDate(e);
 if(dt<f)op+=entryBal(e);
 if(dt>=f&&dt<=t){
@@ -442,12 +443,12 @@ window.open('https://wa.me/?text='+encodeURIComponent(lastAllReport),'_blank');
 }
 function render(){
 let sel=document.getElementById('shopSel');sel.innerHTML='';
-data.shops.forEach((s,i)=>{sel.innerHTML+='<option value="'+i+'">'+s.name+'</option>';});
+data.shops.forEach(function(s,i){sel.innerHTML+='<option value="'+i+'">'+s.name+'</option>';});
 if(current!==null&&data.shops[current])sel.value=current;
 let td=0,tp=0,tj=0;
 let q=(document.getElementById('shopSearch').value||'').toLowerCase();
 let html='';
-data.shops.forEach((s,i)=>{
+data.shops.forEach(function(s,i){
 let b=balOf(s);
 if(b.bal>0)td+=b.bal;else tp+=(-b.bal);
 tj+=b.jhorti;
@@ -470,7 +471,7 @@ document.getElementById('khataTitle').innerText='📒 '+s.name+' er Khata';
 document.getElementById('khataBal').innerHTML=balText(b.bal)
 +'<div style="font-size:13px;color:#666;font-weight:400">You Gave: '+fmt(b.dilam)+' | You Got: '+fmt(b.pelam)+' | Jhorti: '+fmt(b.jhorti)+'</div>';
 let eh='';
-s.entries.forEach((e,ei)=>{
+s.entries.forEach(function(e,ei){
 let lbl=e.type=='pelam'?'You Got':e.type=='dilam'?'You Gave':'⚖️ Jhorti';
 let cls=e.type=='pelam'?'out':e.type=='dilam'?'in':'jhor';
 let tot=e.laal+(e.jhorti||0);
