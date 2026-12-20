@@ -50,38 +50,21 @@ th{background:#FFF8E7}
 .rptBox b{font-size:14px;display:block;margin-top:2px}
 .rptBox small.sub{font-size:10px;color:#999}
 .rptBox.jh{border-color:#e67e22;background:#fef5e7}
+details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
+details summary::-webkit-details-marker{display:none}
 @media print{body *{visibility:hidden}#reportArea,#reportArea *,#allReportArea,#allReportArea *{visibility:visible}#reportArea,#allReportArea{position:absolute;left:0;top:0;width:100%;display:block!important}}
 </style>
 </head>
 <body>
 <h1>🏭 Sona Khata</h1>
 <p style="text-align:center;color:#666;font-size:13px">Karkhana - Dokan Hisab | Sudhu LAAL e</p>
+<p id="cloudMini" style="text-align:center;font-size:12px;color:#1e8449">☁️ Firebase: setup kora nei</p>
 <div class="card">
 <div class="row">
 <div style="text-align:center"><div class="grey" style="font-size:12px">You Will Give</div><div class="bal green" id="tDebo">0.00 Laal</div></div>
 <div style="text-align:center"><div class="grey" style="font-size:12px">You Will Get</div><div class="bal red" id="tPabo">0.00 Laal</div></div>
 </div>
 <div style="text-align:center;font-size:14px">⚖️ Total Jhorti (Sob Dokan): <b style="color:#e67e22" id="tJhorti">0.00 Laal</b></div>
-</div>
-<div class="card">
-<h2>☁️ Cloud Save - Firebase (Net e Save)</h2>
-<p class="grey" style="font-size:13px">Data phone e na, Google er Firebase Cloud e save hobe. Jekono phone theke link khullei data pabe.</p>
-<input id="cloudURL" placeholder="Firebase Database URL - jemon https://sona-khata-default-rtdb.firebaseio.com">
-<input id="cloudKey" placeholder="Cloud Key - nijer secret code, jemon Sona123">
-<div class="row">
-<button onclick="saveCloudSettings()">☁️ Cloud Setting Save</button>
-<button class="rptBtn" onclick="cloudSave(true)">☁️ Ekhoni Cloud e Save</button>
-</div>
-<button onclick="loadFromCloud(true)">⬇️ Cloud theke Data Anbo</button>
-<p id="cloudStatus" class="grey" style="font-size:12px">Cloud setup kora nei</p>
-<hr style="border:none;border-top:1px dashed #ddd;margin:12px 0">
-<h2>💾 Data Backup - File</h2>
-<p class="grey" style="font-size:13px">Cloud er sathe sathe file backup o rekhe dao - aro safe.</p>
-<div class="row">
-<button onclick="exportData()">⬇️ Backup Download</button>
-<button class="rptBtn" onclick="document.getElementById('importFile').click()">📂 Backup Restore</button>
-</div>
-<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
 </div>
 <div class="card">
 <h2>📊 Sob Dokan er Report</h2>
@@ -159,6 +142,28 @@ th{background:#FFF8E7}
 </div>
 </div>
 </div>
+<div class="card" style="padding:10px 14px">
+<details>
+<summary>☁️ Cloud Save - Firebase + 💾 Backup <span style="font-weight:400;color:#666;font-size:12px">- chap diye kholo</span></summary>
+<p class="grey" style="font-size:13px">Data phone e na, Google er Firebase Cloud e save hobe. Jekono phone theke link khullei data pabe.</p>
+<input id="cloudURL" placeholder="Firebase Database URL - jemon https://sona-khata-default-rtdb.firebaseio.com">
+<input id="cloudKey" placeholder="Cloud Key - nijer secret code, jemon Sona123">
+<div class="row">
+<button onclick="saveCloudSettings()">☁️ Cloud Setting Save</button>
+<button class="rptBtn" onclick="cloudSave(true)">☁️ Ekhoni Cloud e Save</button>
+</div>
+<button onclick="loadFromCloud(true)">⬇️ Cloud theke Data Anbo</button>
+<p id="cloudStatus" class="grey" style="font-size:12px">Cloud setup kora nei</p>
+<hr style="border:none;border-top:1px dashed #ddd;margin:12px 0">
+<h2>💾 Data Backup - File</h2>
+<p class="grey" style="font-size:13px">Cloud er sathe sathe file backup o rekhe dao - aro safe.</p>
+<div class="row">
+<button onclick="exportData()">⬇️ Backup Download</button>
+<button class="rptBtn" onclick="document.getElementById('importFile').click()">📂 Backup Restore</button>
+</div>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+</details>
+</div>
 <script>
 let data = JSON.parse(localStorage.getItem('sonaKhata')||'{"shops":[]}');
 let current = null;
@@ -171,7 +176,7 @@ function cloudPath(){
 if(!cloudURL||!cloudKey)return '';
 return cloudURL+'/sonaKhata/'+encodeURIComponent(cloudKey)+'.json';
 }
-function cloudStatus(t){document.getElementById('cloudStatus').innerText=t;}
+function cloudStatus(t){document.getElementById('cloudStatus').innerText=t;document.getElementById('cloudMini').innerText=t;}
 function localIsEmpty(){
 if(!data.shops||data.shops.length===0)return true;
 for(let i=0;i<data.shops.length;i++){if(data.shops[i].entries&&data.shops[i].entries.length>0)return false;}
