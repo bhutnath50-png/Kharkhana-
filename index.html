@@ -87,10 +87,12 @@ details summary::-webkit-details-marker{display:none}
 </div>
 </div>
 <div class="card">
-<h2>➕ Notun Dokan</h2>
+<button style="background:#2c3e50" onclick="toggleAddShop()">➕ Notun Dokan</button>
+<div id="addShopBox" style="display:none">
 <input id="shopName" placeholder="Dokan er naam - jemon Sathi Jewellers">
 <input id="shopPhone" type="tel" placeholder="Dokan er Phone Number (optional)">
 <button onclick="addShop()">Dokan Add Koro</button>
+</div>
 </div>
 <div class="card">
 <h2>🏪 Dokan List</h2>
@@ -234,6 +236,10 @@ current=(current===i)?null:i;
 render();
 if(current!==null){let r=document.getElementById('shopRow'+current);if(r)r.scrollIntoView();}
 }
+function toggleAddShop(){
+let b=document.getElementById('addShopBox');
+b.style.display=(b.style.display=='none')?'block':'none';
+}
 function calcToggle(){
 let b=document.getElementById('calcBox');
 if(b.style.display=='none'){b.style.display='block';document.getElementById('calcBtn').innerText='🧮 Calculator Bondho';}
@@ -291,7 +297,9 @@ function addShop(){
 let n=document.getElementById('shopName').value.trim();
 if(!n)return alert('Dokan er naam dao');
 data.shops.push({name:n,phone:document.getElementById('shopPhone').value.trim(),entries:[]});
-document.getElementById('shopName').value='';document.getElementById('shopPhone').value='';save();
+document.getElementById('shopName').value='';document.getElementById('shopPhone').value='';
+document.getElementById('addShopBox').style.display='none';
+save();
 }
 function addEntry(){
 let si=document.getElementById('shopSel').value;
