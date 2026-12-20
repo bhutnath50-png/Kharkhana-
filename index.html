@@ -93,61 +93,9 @@ details summary::-webkit-details-marker{display:none}
 <button onclick="addShop()">Dokan Add Koro</button>
 </div>
 <div class="card">
-<h2>🧾 Notun Entry</h2>
-<select id="shopSel"></select>
-<div class="row">
-<button type="button" class="opt gave sel" id="optGave" onclick="setType('dilam')">You Gave</button>
-<button type="button" class="opt got" id="optGot" onclick="setType('pelam')">You Got</button>
-</div>
-<input type="hidden" id="etype" value="dilam">
-<div class="row">
-<input id="laal" type="number" placeholder="Koto Laal Dilam?">
-<input id="jhortiIn" type="number" placeholder="Jhorti Laal">
-</div>
-<div id="jhortiWrap" class="grey" style="font-size:13px">Jhorti ta You Gave er sathe jog hoye jabe</div>
-<input id="note" placeholder="Note - jemon Churi 4 pis, Chalan 12">
-<button type="button" class="calcBtn" id="calcBtn" onclick="calcToggle()">🧮 Calculator Kholo</button>
-<div id="calcBox" style="display:none">
-<div class="row">
-<input id="calcDisp" readonly placeholder="0">
-<button type="button" class="mini del" onclick="cClear()">C</button>
-</div>
-<div class="calc">
-<button type="button" onclick="cPress('7')">7</button><button type="button" onclick="cPress('8')">8</button><button type="button" onclick="cPress('9')">9</button><button type="button" class="op" onclick="cPress('+')">+</button>
-<button type="button" onclick="cPress('4')">4</button><button type="button" onclick="cPress('5')">5</button><button type="button" onclick="cPress('6')">6</button><button type="button" class="op" onclick="cPress('-')">-</button>
-<button type="button" onclick="cPress('1')">1</button><button type="button" onclick="cPress('2')">2</button><button type="button" onclick="cPress('3')">3</button><button type="button" class="op" onclick="cPress('*')">×</button>
-<button type="button" onclick="cPress('0')">0</button><button type="button" onclick="cPress('.')">.</button><button type="button" onclick="cBack()">⌫</button><button type="button" class="eq" onclick="cEq()">=</button>
-</div>
-<button type="button" onclick="cUse()">⬆️ Calculator er Result Laal e Bosao</button>
-</div>
-<button onclick="addEntry()">Entry Save Koro</button>
-</div>
-<div class="card">
 <h2>🏪 Dokan List</h2>
 <input id="shopSearch" placeholder="🔍 Dokan khujo - naam likho" oninput="render()">
 <div id="shopList"></div>
-</div>
-<div class="card" id="khataCard" style="display:none">
-<h2 id="khataTitle">📒 Khata</h2>
-<div class="bal" id="khataBal"></div>
-<div id="khataEntries"></div>
-<div class="row">
-<button class="rptBtn" onclick="openReport()">📊 Report</button>
-<button class="small del" onclick="deleteShop()">Ei Dokan Delete</button>
-</div>
-<div id="reportBox" style="display:none">
-<h2>📊 Report - Date Select Koro</h2>
-<div class="row">
-<div><small>Kon Date Theke</small><input type="date" id="fromDate"></div>
-<div><small>Kon Date Obdhi</small><input type="date" id="toDate"></div>
-</div>
-<button onclick="makeReport()">Report Banau</button>
-<div id="reportArea" style="display:none"></div>
-<div class="row" id="reportBtns" style="display:none">
-<button onclick="window.print()">🖨️ PDF Download</button>
-<button class="waBtn" onclick="shareWA()">📲 WhatsApp e Pathao</button>
-</div>
-</div>
 </div>
 <div class="card" style="padding:10px 14px">
 <details>
@@ -281,7 +229,11 @@ document.getElementById(t=='dilam'?'optGave':'optGot').classList.add('sel');
 document.getElementById('jhortiWrap').style.display=(t=='dilam')?'block':'none';
 document.getElementById('jhortiIn').style.display=(t=='dilam')?'block':'none';
 }
-function openShop(i){current=i;render();document.getElementById('shopSel').value=i;}
+function openShop(i){
+current=(current===i)?null:i;
+render();
+if(current!==null){let r=document.getElementById('shopRow'+current);if(r)r.scrollIntoView();}
+}
 function calcToggle(){
 let b=document.getElementById('calcBox');
 if(b.style.display=='none'){b.style.display='block';document.getElementById('calcBtn').innerText='🧮 Calculator Bondho';}
@@ -370,7 +322,7 @@ document.getElementById('laal').value=e.laal;
 document.getElementById('jhortiIn').value=e.jhorti||'';
 document.getElementById('note').value=e.note||'';
 current=si;
-window.scrollTo(0,0);
+let r=document.getElementById('shopRow'+si);if(r)r.scrollIntoView();
 }
 function openReport(){
 let rb=document.getElementById('reportBox');
@@ -475,12 +427,40 @@ function shareAllWA(){
 if(!lastAllReport)return alert('Age Report Banau');
 window.open('https://wa.me/?text='+encodeURIComponent(lastAllReport),'_blank');
 }
+function entryFormHtml(){
+return '<select id="shopSel"></select>'
++'<div class="row"><button type="button" class="opt gave sel" id="optGave" onclick="setType(\'dilam\')">You Gave</button><button type="button" class="opt got" id="optGot" onclick="setType(\'pelam\')">You Got</button></div>'
++'<input type="hidden" id="etype" value="dilam">'
++'<div class="row"><input id="laal" type="number" placeholder="Koto Laal Dilam?"><input id="jhortiIn" type="number" placeholder="Jhorti Laal"></div>'
++'<div id="jhortiWrap" class="grey" style="font-size:13px">Jhorti ta You Gave er sathe jog hoye jabe</div>'
++'<input id="note" placeholder="Note - jemon Churi 4 pis, Chalan 12">'
++'<button type="button" class="calcBtn" id="calcBtn" onclick="calcToggle()">🧮 Calculator Kholo</button>'
++'<div id="calcBox" style="display:none"><div class="row"><input id="calcDisp" readonly placeholder="0"><button type="button" class="mini del" onclick="cClear()">C</button></div>'
++'<div class="calc">'
++'<button type="button" onclick="cPress(\'7\')">7</button><button type="button" onclick="cPress(\'8\')">8</button><button type="button" onclick="cPress(\'9\')">9</button><button type="button" class="op" onclick="cPress(\'+\')">+</button>'
++'<button type="button" onclick="cPress(\'4\')">4</button><button type="button" onclick="cPress(\'5\')">5</button><button type="button" onclick="cPress(\'6\')">6</button><button type="button" class="op" onclick="cPress(\'-\')">-</button>'
++'<button type="button" onclick="cPress(\'1\')">1</button><button type="button" onclick="cPress(\'2\')">2</button><button type="button" onclick="cPress(\'3\')">3</button><button type="button" class="op" onclick="cPress(\'*\')">×</button>'
++'<button type="button" onclick="cPress(\'0\')">0</button><button type="button" onclick="cPress(\'.\')">.</button><button type="button" onclick="cBack()">⌫</button><button type="button" class="eq" onclick="cEq()">=</button>'
++'</div><button type="button" onclick="cUse()">⬆️ Calculator er Result Laal e Bosao</button></div>'
++'<button onclick="addEntry()">Entry Save Koro</button>';
+}
+function entriesHtml(s,i){
+let eh='';
+s.entries.forEach(function(e,ei){
+let lbl=e.type=='pelam'?'You Got':e.type=='dilam'?'You Gave':'⚖️ Jhorti';
+let cls=e.type=='pelam'?'out':e.type=='dilam'?'in':'jhor';
+let tot=e.laal+(e.jhorti||0);
+let jTxt=(e.jhorti)?'<br><small>Dilam '+fmt(e.laal)+' + Jhorti '+fmt(e.jhorti)+'</small>':'';
+eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+(e.note||'')+'<br><small>📅 '+(e.date||'')+' 🕐 '+(e.time||'')+'</small></span><span style="text-align:right"><b>'+fmt(tot)+' Laal</b>'+jTxt+'<br><button class="mini edit" onclick="editEntry('+i+','+ei+')">✏️ Edit</button> <button class="mini del" onclick="delEntry('+i+','+ei+')">🗑️ Delete</button></span></div>';
+});
+return eh||'Kono entry nei.';
+}
+function reportBoxHtml(){
+return '<div id="reportBox" style="display:none"><h2>📊 Report - Date Select Koro</h2><div class="row"><div><small>Kon Date Theke</small><input type="date" id="fromDate"></div><div><small>Kon Date Obdhi</small><input type="date" id="toDate"></div></div><button onclick="makeReport()">Report Banau</button><div id="reportArea" style="display:none"></div><div class="row" id="reportBtns" style="display:none"><button onclick="window.print()">🖨️ PDF Download</button><button class="waBtn" onclick="shareWA()">📲 WhatsApp e Pathao</button></div></div>';
+}
 function render(){
-let sel=document.getElementById('shopSel');sel.innerHTML='';
-data.shops.forEach(function(s,i){sel.innerHTML+='<option value="'+i+'">'+s.name+'</option>';});
-if(current!==null&&data.shops[current])sel.value=current;
-let td=0,tp=0,tj=0;
 let q=(document.getElementById('shopSearch').value||'').toLowerCase();
+let td=0,tp=0,tj=0;
 let html='';
 data.shops.forEach(function(s,i){
 let b=balOf(s);
@@ -489,31 +469,33 @@ tj+=b.jhorti;
 if(q&&s.name.toLowerCase().indexOf(q)==-1)return;
 let last=s.entries[0];
 let lastTxt=last?(last.time||''):'Kono entry nei';
-html+='<div class="entry shop" onclick="openShop('+i+')">'
+html+='<div class="entry shop" id="shopRow'+i+'" onclick="openShop('+i+')">'
 +'<span><b>'+s.name+'</b><br><small>🕐 '+lastTxt+'</small></span>'
 +'<span style="text-align:right">'+balNum(b.bal)+'</span></div>';
+if(current===i){
+html+='<div style="border:1px solid #eee;border-radius:10px;padding:10px;margin:2px 0 12px;background:#fffdf5">'
++'<div class="bal">'+balText(b.bal)+'<div style="font-size:13px;color:#666;font-weight:400">You Gave: '+fmt(b.dilam)+' | You Got: '+fmt(b.pelam)+' | Jhorti: '+fmt(b.jhorti)+'</div></div>'
++'<hr style="border:none;border-top:1px dashed #ddd;margin:10px 0">'
++'<h2>🧾 Notun Entry - Ei Dokan er Jonno</h2>'
++entryFormHtml()
++'<hr style="border:none;border-top:1px dashed #ddd;margin:10px 0">'
++'<h2>📒 Ei Dokan er Transaction Gulo</h2>'
++entriesHtml(s,i)
++'<div class="row"><button class="rptBtn" onclick="openReport()">📊 Report</button><button class="small del" onclick="deleteShop()">Ei Dokan Delete</button></div>'
++reportBoxHtml()
++'</div>';
+}
 });
 document.getElementById('shopList').innerHTML=html||'Kono dokan nei. Upor theke add koro.';
+let sel=document.getElementById('shopSel');
+if(sel){
+sel.innerHTML='';
+data.shops.forEach(function(s,i){sel.innerHTML+='<option value="'+i+'">'+s.name+'</option>';});
+if(current!==null&&data.shops[current])sel.value=current;
+}
 document.getElementById('tDebo').innerText=fmt(td)+' Laal';
 document.getElementById('tPabo').innerText=fmt(tp)+' Laal';
 document.getElementById('tJhorti').innerText=fmt(tj)+' Laal';
-let kc=document.getElementById('khataCard');
-if(current!==null&&data.shops[current]){
-let s=data.shops[current],b=balOf(s);
-kc.style.display='block';
-document.getElementById('khataTitle').innerText='📒 '+s.name+' er Khata';
-document.getElementById('khataBal').innerHTML=balText(b.bal)
-+'<div style="font-size:13px;color:#666;font-weight:400">You Gave: '+fmt(b.dilam)+' | You Got: '+fmt(b.pelam)+' | Jhorti: '+fmt(b.jhorti)+'</div>';
-let eh='';
-s.entries.forEach(function(e,ei){
-let lbl=e.type=='pelam'?'You Got':e.type=='dilam'?'You Gave':'⚖️ Jhorti';
-let cls=e.type=='pelam'?'out':e.type=='dilam'?'in':'jhor';
-let tot=e.laal+(e.jhorti||0);
-let jTxt=(e.jhorti)?'<br><small>Dilam '+fmt(e.laal)+' + Jhorti '+fmt(e.jhorti)+'</small>':'';
-eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+(e.note||'')+'<br><small>📅 '+(e.date||'')+' 🕐 '+(e.time||'')+'</small></span><span style="text-align:right"><b>'+fmt(tot)+' Laal</b>'+jTxt+'<br><button class="mini edit" onclick="editEntry('+current+','+ei+')">✏️ Edit</button> <button class="mini del" onclick="delEntry('+current+','+ei+')">🗑️ Delete</button></span></div>';
-});
-document.getElementById('khataEntries').innerHTML=eh||'Kono entry nei.';
-}else kc.style.display='none';
 }
 (function(){let today=new Date().toISOString().slice(0,10);document.getElementById('allFrom').value=today.slice(0,8)+'01';document.getElementById('allTo').value=today;})();
 document.getElementById('cloudURL').value=cloudURL;
