@@ -209,7 +209,9 @@ if(!p)return;
 let stamp=Date.now();
 localStorage.setItem('sonaKhataTime',stamp);
 cloudStatus('☁️ Cloud e save hocche...');
-let payload={data:data,[STRIPPED]
+let payload={};
+payload.data=data;
+payload.updated=stamp;
 fetch(p,{method:'PUT',body:JSON.stringify(payload)}).then(function(r){
 if(!r.ok)throw 0;
 cloudStatus('☁️ Cloud e save hoye gelo ✅ '+new Date(stamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}));
