@@ -172,6 +172,11 @@ if(!cloudURL||!cloudKey)return '';
 return cloudURL+'/sonaKhata/'+encodeURIComponent(cloudKey)+'.json';
 }
 function cloudStatus(t){document.getElementById('cloudStatus').innerText=t;}
+function localIsEmpty(){
+if(!data.shops||data.shops.length===0)return true;
+for(let i=0;i<data.shops.length;i++){if(data.shops[i].entries&&data.shops[i].entries.length>0)return false;}
+return true;
+}
 function saveCloudSettings(){
 cloudURL=document.getElementById('cloudURL').value.trim().replace(/\/$/,'');
 cloudKey=document.getElementById('cloudKey').value.trim();
@@ -179,8 +184,24 @@ if(!cloudURL||!cloudKey)return alert('Database URL ar Cloud Key 2 toi dao');
 if(cloudURL.indexOf('http')!==0)return alert('URL ta https:// diye suru hote hobe');
 localStorage.setItem('sonaCloudURL',cloudURL);
 localStorage.setItem('sonaCloudKey',cloudKey);
+cloudStatus('☁️ Cloud connect hocche - age check korchi Firebase e data ache kina...');
+let p=cloudPath();
+fetch(p).then(function(r){return r.json();}).then(function(res){
+if(res&&res.data&&res.data.shops&&localIsEmpty()){
+data=res.data;
+localStorage.setItem('sonaKhataTime',res.updated||Date.now());
+localStorage.setItem('sonaKhata',JSON.stringify(data));
+current=null;render();
+cloudStatus('☁️ Cloud theke purono data fire eseche ✅');
+alert('Cloud theke tomar purono sob data fire eseche ✅');
+}else{
 cloudStatus('☁️ Cloud connect hoye gelo ✅ Ebar theke prottek entry auto Cloud e save hobe');
 cloudSave(true);
+}
+}).catch(function(e){
+cloudStatus('☁️ Cloud connect hoye gelo ✅ Ebar theke prottek entry auto Cloud e save hobe');
+cloudSave(true);
+});
 }
 function cloudSave(manual){
 let p=cloudPath();
