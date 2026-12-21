@@ -123,6 +123,12 @@ function fmt(n){return (Math.round(n*100)/100).toLocaleString('en-IN',{minimumFr
 function bn2en(s){return String(s||'').replace(/[০১২৩৪৫৬৭৮৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d);});}
 function todayLocal(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function cloudStatus(t){document.getElementById('cloudStatus').innerText=t;document.getElementById('cloudMini').innerText=t;}
+function shopTime(s){
+  if(s.lastActive)return s.lastActive;
+  let e=s.entries&&s.entries[0];
+  if(e&&entryDate(e))return new Date(entryDate(e)+'T00:00:00').getTime();
+  return 0;
+}
 
 async function cloudPath(){
   if(!cloudURL||!cloudKey)return '';
@@ -259,7 +265,7 @@ function fmtDate(iso){if(!iso)return '';return new Date(iso+'T00:00:00').toLocal
 function addShop(){
   let n=document.getElementById('shopName').value.trim();
   if(!n)return alert('Dokan er naam dao');
-  data.shops.push({name:n,phone:document.getElementById('shopPhone').value.trim(),entries:[]});
+  data.shops.push({name:n,phone:document.getElementById('shopPhone').value.trim(),entries:[],lastActive:Date.now()});
   document.getElementById('shopName').value='';document.getElementById('shopPhone').value='';
   document.getElementById('addShopBox').style.display='none'; save();
 }
@@ -272,7 +278,7 @@ function addEntry(){
   let note=document.getElementById('note').value;
   if(editing){
     let e=data.shops[editing.si].entries[editing.ei];
-    e.type=t; e.laal=l; e.jhorti=j; e.note=note; /* purono date-time thaklo */
+    e.type=t; e.laal=l; e.jhorti=j; e.note=note;
     current=editing.si; editing=null;
   }else{
     let now=new Date();
@@ -281,7 +287,9 @@ function addEntry(){
       time:now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});
     current=si;
   }
+  data.shops[current].lastActive=Date.now();
   save();
+  let r=document.getElementById('shopRow'+current); if(r)r.scrollIntoView();
 }
 function cancelEdit(){editing=null;render();}
 function deleteShop(){
@@ -447,14 +455,17 @@ function reportBoxHtml(){
 function render(){
   let q=(document.getElementById('shopSearch').value||'').toLowerCase();
   let td=0,tp=0,tj=0,html='';
-  data.shops.forEach(function(s,i){
+  let order=data.shops.map(function(s,i){return i;});
+  order.sort(function(a,b){return shopTime(data.shops[b])-shopTime(data.shops[a]);});
+  order.forEach(function(i){
+    let s=data.shops[i];
     let b=balOf(s);
     if(b.bal>0)td+=b.bal;else tp+=(-b.bal);
     tj+=b.jhorti;
     if(q&&s.name.toLowerCase().indexOf(q)==-1)return;
     let last=s.entries[0];
     html+='<div class="entry shop" id="shopRow'+i+'" onclick="openShop('+i+')">'
-      +'<span><b>'+esc(s.name)+'</b><br><small>🕐 '+(last?esc(last.time||''):'Kono entry nei')+'</small></span>'
+      +'<span><b>'+esc(s.name)+'</b><br><small>'+(last?'📅 '+esc(last.date||'')+' 🕐 '+esc(last.time||''):'Kono entry nei')+'</small></span>'
       +'<span style="text-align:right">'+balNum(b.bal)+'</span></div>';
     if(current===i){
       html+='<div style="border:1px solid #eee;border-radius:10px;padding:10px;margin:2px 0 12px;background:#fffdf5">'
@@ -475,8 +486,8 @@ function render(){
   let sel=document.getElementById('shopSel');
   if(sel){
     sel.innerHTML='';
-    data.shops.forEach(function(s,i){
-      let o=document.createElement('option');o.value=i;o.textContent=s.name;sel.appendChild(o);
+    order.forEach(function(i){
+      let o=document.createElement('option');o.value=i;o.textContent=data.shops[i].name;sel.appendChild(o);
     });
     if(current!==null&&data.shops[current])sel.value=current;
   }
