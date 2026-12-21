@@ -29,7 +29,7 @@ button.del{background:#c0392b}
 .mini{width:auto;padding:5px 9px;font-size:12px;margin:2px}
 .mini.edit{background:#2980b9}.mini.del{background:#c0392b}
 .calc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.calc button{padding:12px 0;margin:0;background:#f0e6cc;color:#333}
+.calc button{padding:14px 0;margin:0;background:#f0e6cc;color:#333;font-size:17px}
 .calc button.op{background:#B8860B;color:#fff}.calc button.eq{background:#1e8449;color:#fff}
 #calcDisp{background:#fffbe8;text-align:right;font-size:20px;font-weight:700}
 .calcBtn{background:#6c5b2e}.shopBal{font-size:18px;font-weight:800}
@@ -114,7 +114,7 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 
 <script>
 let data=JSON.parse(localStorage.getItem('sonaKhata')||'{"shops":[]}');
-let current=null, calcVal='', lastReport='', lastAllReport='', editing=null;
+let current=null, calcVal='', calcTarget='laal', lastReport='', lastAllReport='', editing=null;
 let cloudURL=(localStorage.getItem('sonaCloudURL')||'').replace(/\/$/,'');
 let cloudKey=localStorage.getItem('sonaCloudKey')||'';
 
@@ -217,18 +217,38 @@ function setType(t){
 function openShop(i){current=(current===i)?null:i;editing=null;render();
   if(current!==null){let r=document.getElementById('shopRow'+current);if(r)r.scrollIntoView();}}
 function toggleAddShop(){let b=document.getElementById('addShopBox');b.style.display=(b.style.display=='none')?'block':'none';}
-function calcToggle(){let b=document.getElementById('calcBox');
-  let open=b.style.display=='none'; b.style.display=open?'block':'none';
-  document.getElementById('calcBtn').innerText=open?'🧮 Calculator Bondho':'🧮 Calculator Kholo';}
-function cPress(v){calcVal+=v;document.getElementById('calcDisp').value=calcVal;}
-function cClear(){calcVal='';document.getElementById('calcDisp').value='';}
-function cBack(){calcVal=calcVal.slice(0,-1);document.getElementById('calcDisp').value=calcVal;}
-function cEq(){try{
-    if(!/^[0-9+\-*/.() ]+$/.test(calcVal))throw 0;
-    let r=Function('"use strict";return ('+calcVal+')')();
-    calcVal=String(Math.round(r*100)/100);document.getElementById('calcDisp').value=calcVal;
-  }catch(e){alert('Hisab ta thik kore lekho');}}
-function cUse(){if(calcVal)document.getElementById('laal').value=calcVal;}
+
+/* Calculator: Laal / Jhorti box e chap dilei khulbe */
+function openCalc(id){
+  calcTarget=id;
+  document.getElementById('calcBox').style.display='block';
+  calcVal=document.getElementById(id).value||'';
+  document.getElementById('calcDisp').value=calcVal;
+  document.getElementById('calcBox').scrollIntoView({block:'nearest'});
+}
+function calcToggle(){
+  let b=document.getElementById('calcBox');
+  if(b.style.display=='none')openCalc('laal');
+  else b.style.display='none';
+}
+function cShow(){
+  document.getElementById('calcDisp').value=calcVal;
+  if(/^[0-9.]+$/.test(calcVal))document.getElementById(calcTarget).value=calcVal;
+}
+function cPress(v){calcVal+=v;cShow();}
+function cClear(){calcVal='';document.getElementById(calcTarget).value='';cShow();}
+function cBack(){calcVal=calcVal.slice(0,-1);cShow();}
+function cEq(){
+  try{
+    if(!/^[0-9+\-*/.()% ]+$/.test(calcVal))throw 0;
+    let s=calcVal.replace(/%/g,'/100');
+    let r=Function('"use strict";return ('+s+')')();
+    calcVal=String(Math.round(r*100)/100);
+    document.getElementById(calcTarget).value=calcVal;
+    cShow();
+  }catch(e){alert('Hisab ta thik kore lekho');}
+}
+function cDone(){if(calcVal)cEq();document.getElementById('calcBox').style.display='none';}
 
 function entryDate(e){
   if(e.d)return e.d;
@@ -283,7 +303,7 @@ function addEntry(){
   }else{
     let now=new Date();
     data.shops[si].entries.unshift({type:t,laal:l,jhorti:j,note:note,d:todayLocal(),
-      date:now.toLocaleDateString('bn-IN'),
+      date:now.toLocaleDateString('en-IN'),
       time:now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});
     current=si;
   }
@@ -413,18 +433,19 @@ function entryFormHtml(){
   +'<div class="row"><button type="button" class="opt gave sel" id="optGave" onclick="setType(\'dilam\')">You Gave</button>'
   +'<button type="button" class="opt got" id="optGot" onclick="setType(\'pelam\')">You Got</button></div>'
   +'<input type="hidden" id="etype" value="dilam">'
-  +'<div class="row"><input id="laal" type="number" step="any" placeholder="Koto Laal Dilam?">'
-  +'<input id="jhortiIn" type="number" step="any" placeholder="Jhorti Laal"></div>'
+  +'<div class="row"><input id="laal" readonly onclick="openCalc(\'laal\')" placeholder="Koto Laal Dilam? 🧮">'
+  +'<input id="jhortiIn" readonly onclick="openCalc(\'jhortiIn\')" placeholder="Jhorti Laal 🧮"></div>'
   +'<div id="jhortiWrap" class="grey" style="font-size:13px">Jhorti ta You Gave er sathe jog hoye jabe</div>'
-  +'<input id="note" placeholder="Note - jemon Churi 4 pis, Chalan 12">'
-  +'<button type="button" class="calcBtn" id="calcBtn" onclick="calcToggle()">🧮 Calculator Kholo</button>'
   +'<div id="calcBox" style="display:none"><div class="row"><input id="calcDisp" readonly placeholder="0">'
   +'<button type="button" class="mini del" onclick="cClear()">C</button></div><div class="calc">'
-  +'<button type="button" onclick="cPress(\'7\')">7</button><button type="button" onclick="cPress(\'8\')">8</button><button type="button" onclick="cPress(\'9\')">9</button><button type="button" class="op" onclick="cPress(\'+\')">+</button>'
-  +'<button type="button" onclick="cPress(\'4\')">4</button><button type="button" onclick="cPress(\'5\')">5</button><button type="button" onclick="cPress(\'6\')">6</button><button type="button" class="op" onclick="cPress(\'-\')">-</button>'
-  +'<button type="button" onclick="cPress(\'1\')">1</button><button type="button" onclick="cPress(\'2\')">2</button><button type="button" onclick="cPress(\'3\')">3</button><button type="button" class="op" onclick="cPress(\'*\')">×</button>'
-  +'<button type="button" onclick="cPress(\'0\')">0</button><button type="button" onclick="cPress(\'.\')">.</button><button type="button" onclick="cBack()">⌫</button><button type="button" class="eq" onclick="cEq()">=</button>'
-  +'</div><button type="button" onclick="cUse()">⬆️ Calculator er Result Laal e Bosao</button></div>'
+  +'<button type="button" onclick="cPress(\'7\')">7</button><button type="button" onclick="cPress(\'8\')">8</button><button type="button" onclick="cPress(\'9\')">9</button><button type="button" class="op" onclick="cPress(\'/\')">÷</button>'
+  +'<button type="button" onclick="cPress(\'4\')">4</button><button type="button" onclick="cPress(\'5\')">5</button><button type="button" onclick="cPress(\'6\')">6</button><button type="button" class="op" onclick="cPress(\'*\')">×</button>'
+  +'<button type="button" onclick="cPress(\'1\')">1</button><button type="button" onclick="cPress(\'2\')">2</button><button type="button" onclick="cPress(\'3\')">3</button><button type="button" class="op" onclick="cPress(\'-\')">−</button>'
+  +'<button type="button" onclick="cPress(\'0\')">0</button><button type="button" onclick="cPress(\'.\')">.</button><button type="button" onclick="cPress(\'%\')">%</button><button type="button" class="op" onclick="cPress(\'+\')">+</button>'
+  +'<button type="button" onclick="cBack()">⌫</button><button type="button" class="eq" onclick="cEq()">=</button>'
+  +'<button type="button" class="eq" style="grid-column:span 2" onclick="cDone()">✔️ Hoye Geche</button>'
+  +'</div></div>'
+  +'<input id="note" placeholder="Note - jemon Churi 4 pis, Chalan 12">'
   +(editing
     ? '<div class="row"><button onclick="addEntry()">✏️ Edit Save Koro</button><button class="small" onclick="cancelEdit()">Cancel</button></div>'
     : '<button onclick="addEntry()">Entry Save Koro</button>');
@@ -436,7 +457,7 @@ function entriesHtml(s,i){
     let cls=e.type=='pelam'?'out':e.type=='dilam'?'in':'jhor';
     let tot=e.laal+(e.jhorti||0);
     eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+esc(e.note||'')
-      +'<br><small>📅 '+esc(e.date||'')+' 🕐 '+esc(e.time||'')+'</small></span>'
+      +'<br><small>📅 '+esc(bn2en(e.date||''))+' 🕐 '+esc(bn2en(e.time||''))+'</small></span>'
       +'<span style="text-align:right"><b>'+fmt(tot)+' Laal</b>'
       +(e.jhorti?'<br><small>Dilam '+fmt(e.laal)+' + Jhorti '+fmt(e.jhorti)+'</small>':'')
       +'<br><button class="mini edit" onclick="editEntry('+i+','+ei+')">✏️ Edit</button> '
@@ -465,7 +486,7 @@ function render(){
     if(q&&s.name.toLowerCase().indexOf(q)==-1)return;
     let last=s.entries[0];
     html+='<div class="entry shop" id="shopRow'+i+'" onclick="openShop('+i+')">'
-      +'<span><b>'+esc(s.name)+'</b><br><small>'+(last?'📅 '+esc(last.date||'')+' 🕐 '+esc(last.time||''):'Kono entry nei')+'</small></span>'
+      +'<span><b>'+esc(s.name)+'</b><br><small>'+(last?'📅 '+esc(bn2en(last.date||''))+' 🕐 '+esc(bn2en(last.time||'')):'Kono entry nei')+'</small></span>'
       +'<span style="text-align:right">'+balNum(b.bal)+'</span></div>';
     if(current===i){
       html+='<div style="border:1px solid #eee;border-radius:10px;padding:10px;margin:2px 0 12px;background:#fffdf5">'
