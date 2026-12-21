@@ -4,13 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sona Khata - Karkhana</title>
-  <link rel="icon" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#B8860B">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Sona Khata">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}
 body{background:#FFF8E7;padding:14px;max-width:480px;margin:auto}
@@ -21,44 +18,33 @@ input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;borde
 button{background:#B8860B;color:#fff;border:none;font-weight:700;cursor:pointer}
 button.small{width:auto;padding:6px 12px;font-size:13px;background:#888}
 button.del{background:#c0392b}
-.row{display:flex;gap:8px}
-.row>*{flex:1}
+.row{display:flex;gap:8px}.row>*{flex:1}
 .bal{font-size:20px;font-weight:800;text-align:center;margin:6px 0}
 .green{color:#1e8449}.red{color:#c0392b}.grey{color:#666}
 .entry{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #eee;font-size:14px;gap:6px}
 .shop{cursor:pointer}
 .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;color:#fff}
 .in{background:#e74c3c}.out{background:#27ae60}.jhor{background:#e67e22}
-.opt{background:#eee;color:#333}
-.opt.gave{background:#e74c3c;color:#fff}
-.opt.got{background:#27ae60;color:#fff}
-.opt.sel{opacity:.55}
+.opt{background:#eee;color:#333}.opt.gave{background:#e74c3c;color:#fff}.opt.got{background:#27ae60;color:#fff}.opt.sel{opacity:.55}
 .mini{width:auto;padding:5px 9px;font-size:12px;margin:2px}
-.mini.edit{background:#2980b9}
-.mini.del{background:#c0392b}
+.mini.edit{background:#2980b9}.mini.del{background:#c0392b}
 .calc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .calc button{padding:12px 0;margin:0;background:#f0e6cc;color:#333}
-.calc button.op{background:#B8860B;color:#fff}
-.calc button.eq{background:#1e8449;color:#fff}
+.calc button.op{background:#B8860B;color:#fff}.calc button.eq{background:#1e8449;color:#fff}
 #calcDisp{background:#fffbe8;text-align:right;font-size:20px;font-weight:700}
-.calcBtn{background:#6c5b2e}
-.shopBal{font-size:18px;font-weight:800}
-.rptBtn{background:#2c3e50}
-.waBtn{background:#25D366}
+.calcBtn{background:#6c5b2e}.shopBal{font-size:18px;font-weight:800}
+.rptBtn{background:#2c3e50}.waBtn{background:#25D366}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{border-bottom:1px solid #eee;padding:6px 2px;text-align:left}
 th{background:#FFF8E7}
 .rptHead{text-align:center;margin-bottom:10px}
-.rptHead h2{margin:0;font-size:19px}
-.rptHead p{font-size:13px;color:#555;margin:2px 0}
+.rptHead h2{margin:0;font-size:19px}.rptHead p{font-size:13px;color:#555;margin:2px 0}
 .rptBoxes{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
 .rptBox{flex:1;min-width:90px;border:1px solid #ddd;border-radius:8px;padding:8px 6px;text-align:center}
-.rptBox small{color:#666;font-size:11px}
-.rptBox b{font-size:14px;display:block;margin-top:2px}
+.rptBox small{color:#666;font-size:11px}.rptBox b{font-size:14px;display:block;margin-top:2px}
 .rptBox small.sub{font-size:10px;color:#999}
 .rptBox.jh{border-color:#e67e22;background:#fef5e7}
 details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
-details summary::-webkit-details-marker{display:none}
 @media print{body *{visibility:hidden}#reportArea,#reportArea *,#allReportArea,#allReportArea *{visibility:visible}#reportArea,#allReportArea{position:absolute;left:0;top:0;width:100%;display:block!important}}
 </style>
 </head>
@@ -66,6 +52,7 @@ details summary::-webkit-details-marker{display:none}
 <h1>🏭 Sona Khata</h1>
 <p style="text-align:center;color:#666;font-size:13px">Karkhana - Dokan Hisab | Sudhu LAAL e</p>
 <p id="cloudMini" style="text-align:center;font-size:12px;color:#1e8449">☁️ Firebase: setup kora nei</p>
+
 <div class="card">
 <div class="row">
 <div style="text-align:center"><div class="grey" style="font-size:12px">You Will Give</div><div class="bal green" id="tDebo">0.00 Laal</div></div>
@@ -73,6 +60,7 @@ details summary::-webkit-details-marker{display:none}
 </div>
 <div style="text-align:center;font-size:14px">⚖️ Total Jhorti (Sob Dokan): <b style="color:#e67e22" id="tJhorti">0.00 Laal</b></div>
 </div>
+
 <div class="card">
 <h2>📊 Sob Dokan er Report</h2>
 <div class="row">
@@ -82,10 +70,11 @@ details summary::-webkit-details-marker{display:none}
 <button class="rptBtn" onclick="makeAllReport()">Sob Dokan er Report Banau</button>
 <div id="allReportArea" style="display:none"></div>
 <div class="row" id="allReportBtns" style="display:none">
-<button onclick="printAll()">🖨️ PDF Download</button>
+<button onclick="window.print()">🖨️ PDF Download</button>
 <button class="waBtn" onclick="shareAllWA()">📲 WhatsApp e Pathao</button>
 </div>
 </div>
+
 <div class="card">
 <button style="background:#2c3e50" onclick="toggleAddShop()">➕ Notun Dokan</button>
 <div id="addShopBox" style="display:none">
@@ -94,17 +83,19 @@ details summary::-webkit-details-marker{display:none}
 <button onclick="addShop()">Dokan Add Koro</button>
 </div>
 </div>
+
 <div class="card">
 <h2>🏪 Dokan List</h2>
 <input id="shopSearch" placeholder="🔍 Dokan khujo - naam likho" oninput="render()">
 <div id="shopList"></div>
 </div>
+
 <div class="card" style="padding:10px 14px">
 <details>
 <summary>☁️ Cloud Save - Firebase + 💾 Backup <span style="font-weight:400;color:#666;font-size:12px">- chap diye kholo</span></summary>
-<p class="grey" style="font-size:13px">Data phone e na, Google er Firebase Cloud e save hobe. Jekono phone theke link khullei data pabe.</p>
-<input id="cloudURL" placeholder="Firebase Database URL - jemon https://sona-khata-default-rtdb.firebaseio.com">
-<input id="cloudKey" placeholder="Cloud Key - nijer secret code, jemon Sona123">
+<p class="grey" style="font-size:13px">Cloud Key ta lomba ar gopon rekho. Key jane mane data jane.</p>
+<input id="cloudURL" placeholder="Firebase Database URL">
+<input id="cloudKey" type="password" placeholder="Cloud Key - lomba secret code">
 <div class="row">
 <button onclick="saveCloudSettings()">☁️ Cloud Setting Save</button>
 <button class="rptBtn" onclick="cloudSave(true)">☁️ Ekhoni Cloud e Save</button>
@@ -113,7 +104,6 @@ details summary::-webkit-details-marker{display:none}
 <p id="cloudStatus" class="grey" style="font-size:12px">Cloud setup kora nei</p>
 <hr style="border:none;border-top:1px dashed #ddd;margin:12px 0">
 <h2>💾 Data Backup - File</h2>
-<p class="grey" style="font-size:13px">Cloud er sathe sathe file backup o rekhe dao - aro safe.</p>
 <div class="row">
 <button onclick="exportData()">⬇️ Backup Download</button>
 <button class="rptBtn" onclick="document.getElementById('importFile').click()">📂 Backup Restore</button>
@@ -121,394 +111,385 @@ details summary::-webkit-details-marker{display:none}
 <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
 </details>
 </div>
+
 <script>
-let data = JSON.parse(localStorage.getItem('sonaKhata')||'{"shops":[]}');
-let current = null;
-let calcVal='';
-let lastReport='';
-let lastAllReport='';
+let data=JSON.parse(localStorage.getItem('sonaKhata')||'{"shops":[]}');
+let current=null, calcVal='', lastReport='', lastAllReport='', editing=null;
 let cloudURL=(localStorage.getItem('sonaCloudURL')||'').replace(/\/$/,'');
 let cloudKey=localStorage.getItem('sonaCloudKey')||'';
-function cloudPath(){
-if(!cloudURL||!cloudKey)return '';
-return cloudURL+'/sonaKhata/'+encodeURIComponent(cloudKey)+'.json';
-}
-function cloudStatus(t){document.getElementById('cloudStatus').innerText=t;document.getElementById('cloudMini').innerText=t;}
-function localIsEmpty(){
-if(!data.shops||data.shops.length===0)return true;
-for(let i=0;i<data.shops.length;i++){if(data.shops[i].entries&&data.shops[i].entries.length>0)return false;}
-return true;
-}
-function saveCloudSettings(){
-cloudURL=document.getElementById('cloudURL').value.trim().replace(/\/$/,'');
-cloudKey=document.getElementById('cloudKey').value.trim();
-if(!cloudURL||!cloudKey)return alert('Database URL ar Cloud Key 2 toi dao');
-if(cloudURL.indexOf('http')!==0)return alert('URL ta https:// diye suru hote hobe');
-localStorage.setItem('sonaCloudURL',cloudURL);
-localStorage.setItem('sonaCloudKey',cloudKey);
-cloudStatus('☁️ Cloud connect hocche - age check korchi Firebase e data ache kina...');
-let p=cloudPath();
-fetch(p).then(function(r){return r.json();}).then(function(res){
-if(res&&res.data&&res.data.shops&&localIsEmpty()){
-data=res.data;
-localStorage.setItem('sonaKhataTime',res.updated||Date.now());
-localStorage.setItem('sonaKhata',JSON.stringify(data));
-current=null;render();
-cloudStatus('☁️ Cloud theke purono data fire eseche ✅');
-alert('Cloud theke tomar purono sob data fire eseche ✅');
-}else{
-cloudStatus('☁️ Cloud connect hoye gelo ✅ Ebar theke prottek entry auto Cloud e save hobe');
-cloudSave(true);
-}
-}).catch(function(e){
-cloudStatus('☁️ Cloud connect hoye gelo ✅ Ebar theke prottek entry auto Cloud e save hobe');
-cloudSave(true);
-});
-}
-function cloudSave(manual){
-let p=cloudPath();
-if(!p)return;
-let stamp=Date.now();
-localStorage.setItem('sonaKhataTime',stamp);
-cloudStatus('☁️ Cloud e save hocche...');
-let payload={};
-payload.data=data;
-payload.updated=stamp;
-fetch(p,{method:'PUT',body:JSON.stringify(payload)}).then(function(r){
-if(!r.ok)throw 0;
-cloudStatus('☁️ Cloud e save hoye gelo ✅ '+new Date(stamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}));
-if(manual)alert('Cloud e save hoye gelo ✅\nEbar jekono phone theke data pabe');
-}).catch(function(e){cloudStatus('⚠️ Cloud e save holo na - net / URL ta check koro');});
-}
-function loadFromCloud(manual){
-let p=cloudPath();
-if(!p){if(manual)alert('Age Cloud Setting Save koro');return;}
-cloudStatus('☁️ Cloud theke data ana hocche...');
-fetch(p).then(function(r){return r.json();}).then(function(res){
-if(!res||!res.data||!res.data.shops){cloudStatus('☁️ Cloud e kono data nei - age Cloud e Save koro');if(manual)alert('Cloud e kono data pelam na');return;}
-let localTime=parseInt(localStorage.getItem('sonaKhataTime')||'0');
-if(!manual&&res.updated&&res.updated<=localTime){cloudStatus('☁️ Cloud e notun kichu nei');return;}
-if(manual&&!confirm('Cloud er data diye ekhon kar data bodle jabe. Pakka?'))return;
-data=res.data;
-localStorage.setItem('sonaKhataTime',res.updated||Date.now());
-localStorage.setItem('sonaKhata',JSON.stringify(data));
-current=null;render();
-cloudStatus('☁️ Cloud theke data chole eseche ✅');
-if(manual)alert('Cloud theke sob data chole eseche ✅');
-}).catch(function(e){cloudStatus('⚠️ Cloud theke ana gelo na - net / URL ta check koro');});
-}
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function fmt(n){return (Math.round(n*100)/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function bn2en(s){return String(s||'').replace(/[০১২৩৪৫৬৭৮৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d);});}
+function todayLocal(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function cloudStatus(t){document.getElementById('cloudStatus').innerText=t;document.getElementById('cloudMini').innerText=t;}
+
+async function cloudPath(){
+  if(!cloudURL||!cloudKey)return '';
+  let buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sonaKhata:'+cloudKey));
+  let hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  return cloudURL+'/sonaKhata/'+hex+'.json';
+}
+function localIsEmpty(){
+  if(!data.shops||!data.shops.length)return true;
+  return !data.shops.some(s=>s.entries&&s.entries.length);
+}
+async function saveCloudSettings(){
+  cloudURL=document.getElementById('cloudURL').value.trim().replace(/\/$/,'');
+  cloudKey=document.getElementById('cloudKey').value.trim();
+  if(!cloudURL||!cloudKey)return alert('Database URL ar Cloud Key 2 toi dao');
+  if(cloudKey.length<10)return alert('Cloud Key ta aro lomba dao, kom se kom 10 ta okkhor');
+  if(cloudURL.indexOf('https://')!==0)return alert('URL ta https:// diye suru hote hobe');
+  localStorage.setItem('sonaCloudURL',cloudURL);
+  localStorage.setItem('sonaCloudKey',cloudKey);
+  cloudStatus('☁️ Cloud check korchi...');
+  try{
+    let r=await fetch(await cloudPath()); let res=await r.json();
+    if(res&&res.data&&res.data.shops&&localIsEmpty()){
+      data=res.data; localStorage.setItem('sonaKhata',JSON.stringify(data));
+      localStorage.setItem('sonaKhataTime',res.updated||Date.now());
+      current=null; editing=null; render();
+      cloudStatus('☁️ Cloud theke purono data fire eseche ✅');
+      alert('Cloud theke tomar purono sob data fire eseche ✅');
+    }else{cloudStatus('☁️ Cloud connect hoye gelo ✅');cloudSave(true);}
+  }catch(e){cloudStatus('⚠️ Cloud connect holo na - net / URL check koro');}
+}
+async function cloudSave(manual){
+  let p=await cloudPath(); if(!p)return;
+  let stamp=Date.now(); localStorage.setItem('sonaKhataTime',stamp);
+  cloudStatus('☁️ Cloud e save hocche...');
+  try{
+    let r=await fetch(p,{method:'PUT',body:JSON.stringify({data:data,updated:stamp})});
+    if(!r.ok)throw 0;
+    cloudStatus('☁️ Cloud e save hoye gelo ✅ '+new Date(stamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}));
+    if(manual)alert('Cloud e save hoye gelo ✅');
+  }catch(e){cloudStatus('⚠️ Cloud e save holo na - net / URL check koro');}
+}
+async function loadFromCloud(manual){
+  let p=await cloudPath();
+  if(!p){if(manual)alert('Age Cloud Setting Save koro');return;}
+  cloudStatus('☁️ Cloud theke data ana hocche...');
+  try{
+    let r=await fetch(p); let res=await r.json();
+    if(!res||!res.data||!res.data.shops){cloudStatus('☁️ Cloud e kono data nei');if(manual)alert('Cloud e kono data pelam na');return;}
+    let localTime=parseInt(localStorage.getItem('sonaKhataTime')||'0');
+    if(!manual&&res.updated&&res.updated<=localTime){cloudStatus('☁️ Cloud e notun kichu nei');return;}
+    if(manual&&!confirm('Cloud er data diye ekhon kar data bodle jabe. Pakka?'))return;
+    data=res.data; current=null; editing=null;
+    localStorage.setItem('sonaKhataTime',res.updated||Date.now());
+    localStorage.setItem('sonaKhata',JSON.stringify(data)); render();
+    cloudStatus('☁️ Cloud theke data chole eseche ✅');
+    if(manual)alert('Cloud theke sob data chole eseche ✅');
+  }catch(e){cloudStatus('⚠️ Cloud theke ana gelo na');}
+}
 function save(){localStorage.setItem('sonaKhata',JSON.stringify(data));localStorage.setItem('sonaKhataTime',Date.now());render();cloudSave(false);}
 function exportData(){
-let blob=new Blob([JSON.stringify(data)],{type:'application/json'});
-let a=document.createElement('a');
-a.href=URL.createObjectURL(blob);
-a.download='sona-khata-backup-'+new Date().toISOString().slice(0,10)+'.json';
-a.click();
-alert('Backup file download hoye gelo ✅\nEta WhatsApp / Drive e rekhe dao');
+  let a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  a.download='sona-khata-backup-'+todayLocal()+'.json'; a.click();
+  alert('Backup file download hoye gelo ✅');
 }
 function importData(ev){
-let f=ev.target.files[0];
-if(!f)return;
-let r=new FileReader();
-r.onload=function(){
-try{
-let d=JSON.parse(r.result);
-if(!d.shops)throw 0;
-if(!confirm('Restore korle ekhon kar data r bodole backup er data chole asbe. Pakka?'))return;
-data=d;current=null;save();
-alert('Backup restore hoye gelo ✅ Sob data fire eseche');
-}catch(e){alert('Ei file ta thik backup file na');}
-};
-r.readAsText(f);
-ev.target.value='';
+  let f=ev.target.files[0]; if(!f)return;
+  let r=new FileReader();
+  r.onload=function(){
+    try{
+      let d=JSON.parse(r.result); if(!d.shops)throw 0;
+      if(!confirm('Restore korle backup er data chole asbe. Pakka?'))return;
+      data=d; current=null; editing=null; save(); alert('Backup restore hoye gelo ✅');
+    }catch(e){alert('Ei file ta thik backup file na');}
+  };
+  r.readAsText(f); ev.target.value='';
 }
 function setType(t){
-document.getElementById('etype').value=t;
-['optGave','optGot'].forEach(function(id){document.getElementById(id).classList.remove('sel');});
-document.getElementById(t=='dilam'?'optGave':'optGot').classList.add('sel');
-document.getElementById('jhortiWrap').style.display=(t=='dilam')?'block':'none';
-document.getElementById('jhortiIn').style.display=(t=='dilam')?'block':'none';
+  document.getElementById('etype').value=t;
+  document.getElementById('optGave').classList.toggle('sel',t=='dilam');
+  document.getElementById('optGot').classList.toggle('sel',t=='pelam');
+  document.getElementById('jhortiWrap').style.display=(t=='dilam')?'block':'none';
+  document.getElementById('jhortiIn').style.display=(t=='dilam')?'block':'none';
 }
-function openShop(i){
-current=(current===i)?null:i;
-render();
-if(current!==null){let r=document.getElementById('shopRow'+current);if(r)r.scrollIntoView();}
-}
-function toggleAddShop(){
-let b=document.getElementById('addShopBox');
-b.style.display=(b.style.display=='none')?'block':'none';
-}
-function calcToggle(){
-let b=document.getElementById('calcBox');
-if(b.style.display=='none'){b.style.display='block';document.getElementById('calcBtn').innerText='🧮 Calculator Bondho';}
-else{b.style.display='none';document.getElementById('calcBtn').innerText='🧮 Calculator Kholo';}
-}
+function openShop(i){current=(current===i)?null:i;editing=null;render();
+  if(current!==null){let r=document.getElementById('shopRow'+current);if(r)r.scrollIntoView();}}
+function toggleAddShop(){let b=document.getElementById('addShopBox');b.style.display=(b.style.display=='none')?'block':'none';}
+function calcToggle(){let b=document.getElementById('calcBox');
+  let open=b.style.display=='none'; b.style.display=open?'block':'none';
+  document.getElementById('calcBtn').innerText=open?'🧮 Calculator Bondho':'🧮 Calculator Kholo';}
 function cPress(v){calcVal+=v;document.getElementById('calcDisp').value=calcVal;}
 function cClear(){calcVal='';document.getElementById('calcDisp').value='';}
 function cBack(){calcVal=calcVal.slice(0,-1);document.getElementById('calcDisp').value=calcVal;}
-function cEq(){
-try{let r=Function('"use strict";return ('+calcVal+')')();calcVal=String(Math.round(r*100)/100);document.getElementById('calcDisp').value=calcVal;}
-catch(e){alert('Hisab ta thik kore lekho');}
-}
-function cUse(){if(!calcVal)return;document.getElementById('laal').value=calcVal;}
+function cEq(){try{
+    if(!/^[0-9+\-*/.() ]+$/.test(calcVal))throw 0;
+    let r=Function('"use strict";return ('+calcVal+')')();
+    calcVal=String(Math.round(r*100)/100);document.getElementById('calcDisp').value=calcVal;
+  }catch(e){alert('Hisab ta thik kore lekho');}}
+function cUse(){if(calcVal)document.getElementById('laal').value=calcVal;}
+
 function entryDate(e){
-if(e.d)return e.d;
-if(e.date){let p=bn2en(e.date).split('/');if(p.length==3)return p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');}
-return '';
+  if(e.d)return e.d;
+  if(e.date){let p=bn2en(e.date).split('/');if(p.length==3)return p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');}
+  return '';
 }
 function entryBal(e){
-if(e.type=='pelam')return e.laal;
-if(e.type=='dilam')return -(e.laal+(e.jhorti||0));
-if(e.type=='jhorti')return -(e.laal);
-return 0;
+  if(e.type=='pelam')return e.laal;
+  if(e.type=='dilam')return -(e.laal+(e.jhorti||0));
+  if(e.type=='jhorti')return -e.laal;
+  return 0;
 }
-function balOf(s){
-let p=0,d=0,j=0;
-s.entries.forEach(function(e){
-if(e.type=='pelam')p+=e.laal;
-if(e.type=='dilam'){d+=e.laal;j+=(e.jhorti||0);}
-if(e.type=='jhorti')j+=e.laal;
-});
-return {bal:p-d-j, pelam:p, dilam:d+j, jhorti:j};
+function balOf(s){let p=0,d=0,j=0;
+  s.entries.forEach(function(e){
+    if(e.type=='pelam')p+=e.laal;
+    if(e.type=='dilam'){d+=e.laal;j+=(e.jhorti||0);}
+    if(e.type=='jhorti')j+=e.laal;
+  });
+  return {bal:p-d-j,pelam:p,dilam:d+j,jhorti:j};
 }
 function balText(b){
-if(b>0)return '<span class="green">You Will Give: '+fmt(b)+' Laal</span>';
-if(b<0)return '<span class="red">You Will Get: '+fmt(-b)+' Laal</span>';
-return '<span class="grey">Hisab Clear ✅</span>';
+  if(b>0)return '<span class="green">You Will Give: '+fmt(b)+' Laal</span>';
+  if(b<0)return '<span class="red">You Will Get: '+fmt(-b)+' Laal</span>';
+  return '<span class="grey">Hisab Clear ✅</span>';
 }
 function balNum(b){
-if(b>0)return '<span class="shopBal green">'+fmt(b)+' Laal</span>';
-if(b<0)return '<span class="shopBal red">'+fmt(-b)+' Laal</span>';
-return '<span class="shopBal grey">0.00 Laal</span>';
+  if(b>0)return '<span class="shopBal green">'+fmt(b)+' Laal</span>';
+  if(b<0)return '<span class="shopBal red">'+fmt(-b)+' Laal</span>';
+  return '<span class="shopBal grey">0.00 Laal</span>';
 }
-function crdr(b){
-if(b>0)return fmt(b)+' Cr';
-if(b<0)return '<span class="red">'+fmt(-b)+' Dr</span>';
-return '0.00';
-}
-function fmtDate(iso){
-if(!iso)return '';
-let dt=new Date(iso+'T00:00:00');
-return dt.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
-}
+function crdr(b){if(b>0)return fmt(b)+' Cr';if(b<0)return '<span class="red">'+fmt(-b)+' Dr</span>';return '0.00';}
+function fmtDate(iso){if(!iso)return '';return new Date(iso+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}
+
 function addShop(){
-let n=document.getElementById('shopName').value.trim();
-if(!n)return alert('Dokan er naam dao');
-data.shops.push({name:n,phone:document.getElementById('shopPhone').value.trim(),entries:[]});
-document.getElementById('shopName').value='';document.getElementById('shopPhone').value='';
-document.getElementById('addShopBox').style.display='none';
-save();
+  let n=document.getElementById('shopName').value.trim();
+  if(!n)return alert('Dokan er naam dao');
+  data.shops.push({name:n,phone:document.getElementById('shopPhone').value.trim(),entries:[]});
+  document.getElementById('shopName').value='';document.getElementById('shopPhone').value='';
+  document.getElementById('addShopBox').style.display='none'; save();
 }
 function addEntry(){
-let si=document.getElementById('shopSel').value;
-let l=parseFloat(document.getElementById('laal').value);
-if(si===''||!l)return alert('Dokan ar Laal 2 toi dao');
-let s=data.shops[si];
-let t=document.getElementById('etype').value;
-let j=(t=='dilam')?(parseFloat(document.getElementById('jhortiIn').value)||0):0;
-let now=new Date();
-s.entries.unshift({type:t,laal:l,jhorti:j,note:document.getElementById('note').value,d:now.toISOString().slice(0,10),date:now.toLocaleDateString('bn-IN'),time:now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});
-document.getElementById('laal').value='';document.getElementById('jhortiIn').value='';document.getElementById('note').value='';
-current=+si;save();
+  let si=+document.getElementById('shopSel').value;
+  let l=parseFloat(document.getElementById('laal').value);
+  if(isNaN(si)||!data.shops[si]||!(l>0))return alert('Dokan ar Laal 2 toi dao');
+  let t=document.getElementById('etype').value;
+  let j=(t=='dilam')?(parseFloat(document.getElementById('jhortiIn').value)||0):0;
+  let note=document.getElementById('note').value;
+  if(editing){
+    let e=data.shops[editing.si].entries[editing.ei];
+    e.type=t; e.laal=l; e.jhorti=j; e.note=note; /* purono date-time thaklo */
+    current=editing.si; editing=null;
+  }else{
+    let now=new Date();
+    data.shops[si].entries.unshift({type:t,laal:l,jhorti:j,note:note,d:todayLocal(),
+      date:now.toLocaleDateString('bn-IN'),
+      time:now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});
+    current=si;
+  }
+  save();
 }
+function cancelEdit(){editing=null;render();}
 function deleteShop(){
-if(!confirm('Ei dokan er sob hisab muche jabe, pakka?'))return;
-data.shops.splice(current,1);current=null;save();
+  if(!confirm('Ei dokan er sob hisab muche jabe, pakka?'))return;
+  data.shops.splice(current,1);current=null;editing=null;save();
 }
 function delEntry(si,ei){
-if(!confirm('Ei entry ta muche debo?'))return;
-data.shops[si].entries.splice(ei,1);save();
+  if(!confirm('Ei entry ta muche debo?'))return;
+  data.shops[si].entries.splice(ei,1);editing=null;save();
 }
 function editEntry(si,ei){
-let e=data.shops[si].entries[ei];
-data.shops[si].entries.splice(ei,1);save();
-document.getElementById('shopSel').value=si;
-setType(e.type);
-document.getElementById('laal').value=e.laal;
-document.getElementById('jhortiIn').value=e.jhorti||'';
-document.getElementById('note').value=e.note||'';
-current=si;
-let r=document.getElementById('shopRow'+si);if(r)r.scrollIntoView();
+  editing={si:si,ei:ei}; current=si; render();
+  let e=data.shops[si].entries[ei];
+  document.getElementById('shopSel').value=si;
+  setType(e.type=='pelam'?'pelam':'dilam');
+  document.getElementById('laal').value=e.laal;
+  document.getElementById('jhortiIn').value=e.jhorti||'';
+  document.getElementById('note').value=e.note||'';
+  let r=document.getElementById('shopRow'+si); if(r)r.scrollIntoView();
 }
 function openReport(){
-let rb=document.getElementById('reportBox');
-rb.style.display=(rb.style.display=='none')?'block':'none';
-let today=new Date().toISOString().slice(0,10);
-let first=today.slice(0,8)+'01';
-if(!document.getElementById('fromDate').value)document.getElementById('fromDate').value=first;
-if(!document.getElementById('toDate').value)document.getElementById('toDate').value=today;
+  let rb=document.getElementById('reportBox');
+  rb.style.display=(rb.style.display=='none')?'block':'none';
+  let today=todayLocal(), first=today.slice(0,8)+'01';
+  if(!document.getElementById('fromDate').value)document.getElementById('fromDate').value=first;
+  if(!document.getElementById('toDate').value)document.getElementById('toDate').value=today;
+}
+function reportHead(title,sub,f,t){
+  return '<div class="rptHead"><h2>'+esc(title)+'</h2>'+(sub?'<p>'+esc(sub)+'</p>':'')
+    +'<p>('+fmtDate(f)+' - '+fmtDate(t)+')</p></div>';
 }
 function makeReport(){
-let s=data.shops[current];
-let f=document.getElementById('fromDate').value;
-let t=document.getElementById('toDate').value;
-if(!f||!t)return alert('2 to datei dao');
-let opening=0;
-s.entries.forEach(function(e){if(entryDate(e)<f)opening+=entryBal(e);});
-let list=s.entries.filter(function(e){let d=entryDate(e);return d>=f&&d<=t;}).reverse();
-let debit=0,credit=0,jh=0,run=opening,rows='';
-list.forEach(function(e){
-let tot=e.laal+(e.jhorti||0);
-let dr='',cr='';
-if(e.type=='pelam'){cr=fmt(tot);credit+=tot;}
-else{dr=fmt(tot);debit+=tot;}
-if(e.type=='dilam')jh+=(e.jhorti||0);
-if(e.type=='jhorti')jh+=e.laal;
-run+=entryBal(e);
-rows+='<tr><td>'+fmtDate(entryDate(e))+'</td><td>'+(e.note||'')+(e.jhorti?'<br><small>Dilam '+fmt(e.laal)+' + Jhorti '+fmt(e.jhorti)+'</small>':'')+'</td><td style="text-align:right;color:#c0392b">'+dr+'</td><td style="text-align:right;color:#1e8449">'+cr+'</td><td style="text-align:right">'+crdr(run)+'</td></tr>';
-});
-let net=opening+credit-debit;
-let netTxt=net>0?'You Will Give: '+fmt(net)+' Laal (Cr)':net<0?'You Will Get: '+fmt(-net)+' Laal (Dr)':'Hisab Clear';
-let now=new Date();
-let gen=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+' | '+now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'2-digit'});
-let html='<div class="rptHead"><h2>'+s.name+' Statement</h2>'
-+(s.phone?'<p>Phone Number: '+s.phone+'</p>':'')
-+'<p>('+fmtDate(f)+' - '+fmtDate(t)+')</p></div>'
-+'<div class="rptBoxes">'
-+'<div class="rptBox"><small>Opening Balance</small><b class="green">'+crdr(opening)+'</b><small class="sub">(on '+fmtDate(f)+')</small></div>'
-+'<div class="rptBox"><small>Total Debit(-)</small><b>'+fmt(debit)+'</b></div>'
-+'<div class="rptBox"><small>Total Credit(+)</small><b>'+fmt(credit)+'</b></div>'
-+'<div class="rptBox"><small>Net Balance</small><b class="green">'+crdr(net)+'</b><small class="sub">'+(net>0?'Dokan Will Get':net<0?'Dokan Will Give':'')+'</small></div>'
-+'<div class="rptBox jh"><small>Total Jhorti ⚖️</small><b>'+fmt(jh)+'</b><small class="sub">Ei period e</small></div></div>'
-+'<p style="font-size:13px">No. of Entries: '+list.length+' (Date Range)</p>'
-+'<table><tr><th>Date</th><th>Details</th><th style="text-align:right">Debit(-)</th><th style="text-align:right">Credit(+)</th><th style="text-align:right">Balance</th></tr>'
-+(rows||'<tr><td colspan="5">Ei date e kono entry nei</td></tr>')
-+'<tr><td colspan="2"><b>Grand Total</b></td><td style="text-align:right"><b>'+fmt(debit)+'</b></td><td style="text-align:right"><b>'+fmt(credit)+'</b></td><td style="text-align:right"><b>'+crdr(net)+'</b></td></tr></table>'
-+'<p style="font-size:12px;color:#888;margin-top:8px">Report Generated: '+gen+'</p>';
-document.getElementById('reportArea').innerHTML=html;
-document.getElementById('reportArea').style.display='block';
-document.getElementById('reportBtns').style.display='flex';
-lastReport='🏭 Sona Khata - '+s.name+' Statement\nPeriod: '+fmtDate(f)+' - '+fmtDate(t)+'\nOpening Balance: '+fmt(opening)+' Laal\nTotal Debit: '+fmt(debit)+' Laal\nTotal Credit: '+fmt(credit)+' Laal\nTotal Jhorti: '+fmt(jh)+' Laal\nNet Balance: '+netTxt;
+  let s=data.shops[current];
+  let f=document.getElementById('fromDate').value, t=document.getElementById('toDate').value;
+  if(!f||!t)return alert('2 to datei dao');
+  let opening=0;
+  s.entries.forEach(function(e){if(entryDate(e)<f)opening+=entryBal(e);});
+  let list=s.entries.filter(function(e){let d=entryDate(e);return d>=f&&d<=t;}).reverse();
+  let debit=0,credit=0,jh=0,run=opening,rows='';
+  list.forEach(function(e){
+    let tot=e.laal+(e.jhorti||0),dr='',cr='';
+    if(e.type=='pelam'){cr=fmt(tot);credit+=tot;}else{dr=fmt(tot);debit+=tot;}
+    if(e.type=='dilam')jh+=(e.jhorti||0);
+    if(e.type=='jhorti')jh+=e.laal;
+    run+=entryBal(e);
+    rows+='<tr><td>'+fmtDate(entryDate(e))+'</td><td>'+esc(e.note||'')
+      +(e.jhorti?'<br><small>Dilam '+fmt(e.laal)+' + Jhorti '+fmt(e.jhorti)+'</small>':'')
+      +'</td><td style="text-align:right;color:#c0392b">'+dr+'</td><td style="text-align:right;color:#1e8449">'+cr
+      +'</td><td style="text-align:right">'+crdr(run)+'</td></tr>';
+  });
+  let net=opening+credit-debit;
+  let netTxt=net>0?'You Will Give: '+fmt(net)+' Laal (Cr)':net<0?'You Will Get: '+fmt(-net)+' Laal (Dr)':'Hisab Clear';
+  let now=new Date();
+  let gen=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+' | '
+    +now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'2-digit'});
+  document.getElementById('reportArea').innerHTML=
+    reportHead(s.name+' Statement',s.phone?'Phone Number: '+s.phone:'',f,t)
+    +'<div class="rptBoxes">'
+    +'<div class="rptBox"><small>Opening Balance</small><b class="green">'+crdr(opening)+'</b><small class="sub">(on '+fmtDate(f)+')</small></div>'
+    +'<div class="rptBox"><small>Total Debit(-)</small><b>'+fmt(debit)+'</b></div>'
+    +'<div class="rptBox"><small>Total Credit(+)</small><b>'+fmt(credit)+'</b></div>'
+    +'<div class="rptBox"><small>Net Balance</small><b class="green">'+crdr(net)+'</b></div>'
+    +'<div class="rptBox jh"><small>Total Jhorti ⚖️</small><b>'+fmt(jh)+'</b><small class="sub">Ei period e</small></div></div>'
+    +'<p style="font-size:13px">No. of Entries: '+list.length+'</p>'
+    +'<table><tr><th>Date</th><th>Details</th><th style="text-align:right">Debit(-)</th><th style="text-align:right">Credit(+)</th><th style="text-align:right">Balance</th></tr>'
+    +(rows||'<tr><td colspan="5">Ei date e kono entry nei</td></tr>')
+    +'<tr><td colspan="2"><b>Grand Total</b></td><td style="text-align:right"><b>'+fmt(debit)+'</b></td><td style="text-align:right"><b>'+fmt(credit)+'</b></td><td style="text-align:right"><b>'+crdr(net)+'</b></td></tr></table>'
+    +'<p style="font-size:12px;color:#888;margin-top:8px">Report Generated: '+gen+'</p>';
+  document.getElementById('reportArea').style.display='block';
+  document.getElementById('reportBtns').style.display='flex';
+  lastReport='🏭 Sona Khata - '+s.name+' Statement\nPeriod: '+fmtDate(f)+' - '+fmtDate(t)
+    +'\nOpening Balance: '+fmt(opening)+' Laal\nTotal Debit: '+fmt(debit)+' Laal\nTotal Credit: '
+    +fmt(credit)+' Laal\nTotal Jhorti: '+fmt(jh)+' Laal\nNet Balance: '+netTxt;
 }
-function shareWA(){
-if(!lastReport)return alert('Age Report Banau');
-window.open('https://wa.me/?text='+encodeURIComponent(lastReport),'_blank');
-}
-function printAll(){
-document.getElementById('allReportArea').style.display='block';
-window.print();
-}
+function shareWA(){if(!lastReport)return alert('Age Report Banau');
+  window.open('https://wa.me/?text='+encodeURIComponent(lastReport),'_blank');}
 function makeAllReport(){
-let f=document.getElementById('allFrom').value;
-let t=document.getElementById('allTo').value;
-if(!f||!t)return alert('2 to datei dao');
-let opening=0,debit=0,credit=0,jh=0,rows='';
-data.shops.forEach(function(s){
-let op=0,d=0,c=0,j=0;
-s.entries.forEach(function(e){
-let dt=entryDate(e);
-if(dt<f)op+=entryBal(e);
-if(dt>=f&&dt<=t){
-if(e.type=='pelam')c+=e.laal;
-else{d+=e.laal+(e.jhorti||0);}
-if(e.type=='dilam')j+=(e.jhorti||0);
-if(e.type=='jhorti')j+=e.laal;
+  let f=document.getElementById('allFrom').value, t=document.getElementById('allTo').value;
+  if(!f||!t)return alert('2 to datei dao');
+  let opening=0,debit=0,credit=0,jh=0,rows='';
+  data.shops.forEach(function(s){
+    let op=0,d=0,c=0,j=0;
+    s.entries.forEach(function(e){
+      let dt=entryDate(e);
+      if(dt<f)op+=entryBal(e);
+      if(dt>=f&&dt<=t){
+        if(e.type=='pelam')c+=e.laal;else d+=e.laal+(e.jhorti||0);
+        if(e.type=='dilam')j+=(e.jhorti||0);
+        if(e.type=='jhorti')j+=e.laal;
+      }
+    });
+    opening+=op;debit+=d;credit+=c;jh+=j;
+    if(d||c||j)rows+='<tr><td><b>'+esc(s.name)+'</b></td><td style="text-align:right">'+fmt(d)
+      +'</td><td style="text-align:right">'+fmt(c)+'</td><td style="text-align:right">'+fmt(j)
+      +'</td><td style="text-align:right">'+crdr(op+c-d)+'</td></tr>';
+  });
+  let net=opening+credit-debit;
+  let netTxt=net>0?'You Will Give: '+fmt(net)+' Laal (Cr)':net<0?'You Will Get: '+fmt(-net)+' Laal (Dr)':'Hisab Clear';
+  document.getElementById('allReportArea').innerHTML=
+    reportHead('🏭 Sob Dokan - Total Statement','',f,t)
+    +'<div class="rptBoxes">'
+    +'<div class="rptBox"><small>Opening Balance</small><b class="green">'+crdr(opening)+'</b></div>'
+    +'<div class="rptBox"><small>Total Debit(-)</small><b>'+fmt(debit)+'</b></div>'
+    +'<div class="rptBox"><small>Total Credit(+)</small><b>'+fmt(credit)+'</b></div>'
+    +'<div class="rptBox"><small>Net Balance</small><b class="green">'+crdr(net)+'</b></div>'
+    +'<div class="rptBox jh"><small>Total Jhorti ⚖️</small><b>'+fmt(jh)+'</b></div></div>'
+    +'<table><tr><th>Dokan</th><th style="text-align:right">Debit(-)</th><th style="text-align:right">Credit(+)</th><th style="text-align:right">Jhorti</th><th style="text-align:right">Balance</th></tr>'
+    +(rows||'<tr><td colspan="5">Ei date e kono entry nei</td></tr>')
+    +'<tr><td><b>Grand Total</b></td><td style="text-align:right"><b>'+fmt(debit)+'</b></td><td style="text-align:right"><b>'+fmt(credit)+'</b></td><td style="text-align:right"><b>'+fmt(jh)+'</b></td><td style="text-align:right"><b>'+crdr(net)+'</b></td></tr></table>';
+  document.getElementById('allReportArea').style.display='block';
+  document.getElementById('allReportBtns').style.display='flex';
+  lastAllReport='🏭 Sona Khata - Sob Dokan Total Report\nPeriod: '+fmtDate(f)+' - '+fmtDate(t)
+    +'\nOpening Balance: '+fmt(opening)+' Laal\nTotal Debit: '+fmt(debit)+' Laal\nTotal Credit: '
+    +fmt(credit)+' Laal\nTotal Jhorti: '+fmt(jh)+' Laal\nNet Balance: '+netTxt;
 }
-});
-opening+=op;debit+=d;credit+=c;jh+=j;
-let bal=op+c-d;
-if(d||c||j)rows+='<tr><td><b>'+s.name+'</b></td><td style="text-align:right">'+fmt(d)+'</td><td style="text-align:right">'+fmt(c)+'</td><td style="text-align:right">'+fmt(j)+'</td><td style="text-align:right">'+crdr(bal)+'</td></tr>';
-});
-let net=opening+credit-debit;
-let netTxt=net>0?'You Will Give: '+fmt(net)+' Laal (Cr)':net<0?'You Will Get: '+fmt(-net)+' Laal (Dr)':'Hisab Clear';
-let now=new Date();
-let gen=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+' | '+now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'2-digit'});
-let html='<div class="rptHead"><h2>🏭 Sob Dokan - Total Statement</h2><p>('+fmtDate(f)+' - '+fmtDate(t)+')</p></div>'
-+'<div class="rptBoxes">'
-+'<div class="rptBox"><small>Opening Balance</small><b class="green">'+crdr(opening)+'</b></div>'
-+'<div class="rptBox"><small>Total Debit(-)</small><b>'+fmt(debit)+'</b></div>'
-+'<div class="rptBox"><small>Total Credit(+)</small><b>'+fmt(credit)+'</b></div>'
-+'<div class="rptBox"><small>Net Balance</small><b class="green">'+crdr(net)+'</b></div>'
-+'<div class="rptBox jh"><small>Total Jhorti ⚖️</small><b>'+fmt(jh)+'</b><small class="sub">Sob dokan miliye</small></div></div>'
-+'<table><tr><th>Dokan</th><th style="text-align:right">Debit(-)</th><th style="text-align:right">Credit(+)</th><th style="text-align:right">Jhorti</th><th style="text-align:right">Balance</th></tr>'
-+(rows||'<tr><td colspan="5">Ei date e kono entry nei</td></tr>')
-+'<tr><td><b>Grand Total</b></td><td style="text-align:right"><b>'+fmt(debit)+'</b></td><td style="text-align:right"><b>'+fmt(credit)+'</b></td><td style="text-align:right"><b>'+fmt(jh)+'</b></td><td style="text-align:right"><b>'+crdr(net)+'</b></td></tr></table>'
-+'<p style="font-size:12px;color:#888;margin-top:8px">Report Generated: '+gen+'</p>';
-document.getElementById('allReportArea').innerHTML=html;
-document.getElementById('allReportArea').style.display='block';
-document.getElementById('allReportBtns').style.display='flex';
-lastAllReport='🏭 Sona Khata - Sob Dokan Total Report\nPeriod: '+fmtDate(f)+' - '+fmtDate(t)+'\nOpening Balance: '+fmt(opening)+' Laal\nTotal Debit: '+fmt(debit)+' Laal\nTotal Credit: '+fmt(credit)+' Laal\nTotal Jhorti: '+fmt(jh)+' Laal\nNet Balance: '+netTxt;
-}
-function shareAllWA(){
-if(!lastAllReport)return alert('Age Report Banau');
-window.open('https://wa.me/?text='+encodeURIComponent(lastAllReport),'_blank');
-}
+function shareAllWA(){if(!lastAllReport)return alert('Age Report Banau');
+  window.open('https://wa.me/?text='+encodeURIComponent(lastAllReport),'_blank');}
+
 function entryFormHtml(){
-return '<select id="shopSel"></select>'
-+'<div class="row"><button type="button" class="opt gave sel" id="optGave" onclick="setType(\'dilam\')">You Gave</button><button type="button" class="opt got" id="optGot" onclick="setType(\'pelam\')">You Got</button></div>'
-+'<input type="hidden" id="etype" value="dilam">'
-+'<div class="row"><input id="laal" type="number" placeholder="Koto Laal Dilam?"><input id="jhortiIn" type="number" placeholder="Jhorti Laal"></div>'
-+'<div id="jhortiWrap" class="grey" style="font-size:13px">Jhorti ta You Gave er sathe jog hoye jabe</div>'
-+'<input id="note" placeholder="Note - jemon Churi 4 pis, Chalan 12">'
-+'<button type="button" class="calcBtn" id="calcBtn" onclick="calcToggle()">🧮 Calculator Kholo</button>'
-+'<div id="calcBox" style="display:none"><div class="row"><input id="calcDisp" readonly placeholder="0"><button type="button" class="mini del" onclick="cClear()">C</button></div>'
-+'<div class="calc">'
-+'<button type="button" onclick="cPress(\'7\')">7</button><button type="button" onclick="cPress(\'8\')">8</button><button type="button" onclick="cPress(\'9\')">9</button><button type="button" class="op" onclick="cPress(\'+\')">+</button>'
-+'<button type="button" onclick="cPress(\'4\')">4</button><button type="button" onclick="cPress(\'5\')">5</button><button type="button" onclick="cPress(\'6\')">6</button><button type="button" class="op" onclick="cPress(\'-\')">-</button>'
-+'<button type="button" onclick="cPress(\'1\')">1</button><button type="button" onclick="cPress(\'2\')">2</button><button type="button" onclick="cPress(\'3\')">3</button><button type="button" class="op" onclick="cPress(\'*\')">×</button>'
-+'<button type="button" onclick="cPress(\'0\')">0</button><button type="button" onclick="cPress(\'.\')">.</button><button type="button" onclick="cBack()">⌫</button><button type="button" class="eq" onclick="cEq()">=</button>'
-+'</div><button type="button" onclick="cUse()">⬆️ Calculator er Result Laal e Bosao</button></div>'
-+'<button onclick="addEntry()">Entry Save Koro</button>';
+  return '<select id="shopSel"></select>'
+  +'<div class="row"><button type="button" class="opt gave sel" id="optGave" onclick="setType(\'dilam\')">You Gave</button>'
+  +'<button type="button" class="opt got" id="optGot" onclick="setType(\'pelam\')">You Got</button></div>'
+  +'<input type="hidden" id="etype" value="dilam">'
+  +'<div class="row"><input id="laal" type="number" step="any" placeholder="Koto Laal Dilam?">'
+  +'<input id="jhortiIn" type="number" step="any" placeholder="Jhorti Laal"></div>'
+  +'<div id="jhortiWrap" class="grey" style="font-size:13px">Jhorti ta You Gave er sathe jog hoye jabe</div>'
+  +'<input id="note" placeholder="Note - jemon Churi 4 pis, Chalan 12">'
+  +'<button type="button" class="calcBtn" id="calcBtn" onclick="calcToggle()">🧮 Calculator Kholo</button>'
+  +'<div id="calcBox" style="display:none"><div class="row"><input id="calcDisp" readonly placeholder="0">'
+  +'<button type="button" class="mini del" onclick="cClear()">C</button></div><div class="calc">'
+  +'<button type="button" onclick="cPress(\'7\')">7</button><button type="button" onclick="cPress(\'8\')">8</button><button type="button" onclick="cPress(\'9\')">9</button><button type="button" class="op" onclick="cPress(\'+\')">+</button>'
+  +'<button type="button" onclick="cPress(\'4\')">4</button><button type="button" onclick="cPress(\'5\')">5</button><button type="button" onclick="cPress(\'6\')">6</button><button type="button" class="op" onclick="cPress(\'-\')">-</button>'
+  +'<button type="button" onclick="cPress(\'1\')">1</button><button type="button" onclick="cPress(\'2\')">2</button><button type="button" onclick="cPress(\'3\')">3</button><button type="button" class="op" onclick="cPress(\'*\')">×</button>'
+  +'<button type="button" onclick="cPress(\'0\')">0</button><button type="button" onclick="cPress(\'.\')">.</button><button type="button" onclick="cBack()">⌫</button><button type="button" class="eq" onclick="cEq()">=</button>'
+  +'</div><button type="button" onclick="cUse()">⬆️ Calculator er Result Laal e Bosao</button></div>'
+  +(editing
+    ? '<div class="row"><button onclick="addEntry()">✏️ Edit Save Koro</button><button class="small" onclick="cancelEdit()">Cancel</button></div>'
+    : '<button onclick="addEntry()">Entry Save Koro</button>');
 }
 function entriesHtml(s,i){
-let eh='';
-s.entries.forEach(function(e,ei){
-let lbl=e.type=='pelam'?'You Got':e.type=='dilam'?'You Gave':'⚖️ Jhorti';
-let cls=e.type=='pelam'?'out':e.type=='dilam'?'in':'jhor';
-let tot=e.laal+(e.jhorti||0);
-let jTxt=(e.jhorti)?'<br><small>Dilam '+fmt(e.laal)+' + Jhorti '+fmt(e.jhorti)+'</small>':'';
-eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+(e.note||'')+'<br><small>📅 '+(e.date||'')+' 🕐 '+(e.time||'')+'</small></span><span style="text-align:right"><b>'+fmt(tot)+' Laal</b>'+jTxt+'<br><button class="mini edit" onclick="editEntry('+i+','+ei+')">✏️ Edit</button> <button class="mini del" onclick="delEntry('+i+','+ei+')">🗑️ Delete</button></span></div>';
-});
-return eh||'Kono entry nei.';
+  let eh='';
+  s.entries.forEach(function(e,ei){
+    let lbl=e.type=='pelam'?'You Got':e.type=='dilam'?'You Gave':'⚖️ Jhorti';
+    let cls=e.type=='pelam'?'out':e.type=='dilam'?'in':'jhor';
+    let tot=e.laal+(e.jhorti||0);
+    eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+esc(e.note||'')
+      +'<br><small>📅 '+esc(e.date||'')+' 🕐 '+esc(e.time||'')+'</small></span>'
+      +'<span style="text-align:right"><b>'+fmt(tot)+' Laal</b>'
+      +(e.jhorti?'<br><small>Dilam '+fmt(e.laal)+' + Jhorti '+fmt(e.jhorti)+'</small>':'')
+      +'<br><button class="mini edit" onclick="editEntry('+i+','+ei+')">✏️ Edit</button> '
+      +'<button class="mini del" onclick="delEntry('+i+','+ei+')">🗑️ Delete</button></span></div>';
+  });
+  return eh||'Kono entry nei.';
 }
 function reportBoxHtml(){
-return '<div id="reportBox" style="display:none"><h2>📊 Report - Date Select Koro</h2><div class="row"><div><small>Kon Date Theke</small><input type="date" id="fromDate"></div><div><small>Kon Date Obdhi</small><input type="date" id="toDate"></div></div><button onclick="makeReport()">Report Banau</button><div id="reportArea" style="display:none"></div><div class="row" id="reportBtns" style="display:none"><button onclick="window.print()">🖨️ PDF Download</button><button class="waBtn" onclick="shareWA()">📲 WhatsApp e Pathao</button></div></div>';
+  return '<div id="reportBox" style="display:none"><h2>📊 Report - Date Select Koro</h2>'
+  +'<div class="row"><div><small>Kon Date Theke</small><input type="date" id="fromDate"></div>'
+  +'<div><small>Kon Date Obdhi</small><input type="date" id="toDate"></div></div>'
+  +'<button onclick="makeReport()">Report Banau</button><div id="reportArea" style="display:none"></div>'
+  +'<div class="row" id="reportBtns" style="display:none"><button onclick="window.print()">🖨️ PDF Download</button>'
+  +'<button class="waBtn" onclick="shareWA()">📲 WhatsApp e Pathao</button></div></div>';
 }
 function render(){
-let q=(document.getElementById('shopSearch').value||'').toLowerCase();
-let td=0,tp=0,tj=0;
-let html='';
-data.shops.forEach(function(s,i){
-let b=balOf(s);
-if(b.bal>0)td+=b.bal;else tp+=(-b.bal);
-tj+=b.jhorti;
-if(q&&s.name.toLowerCase().indexOf(q)==-1)return;
-let last=s.entries[0];
-let lastTxt=last?(last.time||''):'Kono entry nei';
-html+='<div class="entry shop" id="shopRow'+i+'" onclick="openShop('+i+')">'
-+'<span><b>'+s.name+'</b><br><small>🕐 '+lastTxt+'</small></span>'
-+'<span style="text-align:right">'+balNum(b.bal)+'</span></div>';
-if(current===i){
-html+='<div style="border:1px solid #eee;border-radius:10px;padding:10px;margin:2px 0 12px;background:#fffdf5">'
-+'<div class="bal">'+balText(b.bal)+'<div style="font-size:13px;color:#666;font-weight:400">You Gave: '+fmt(b.dilam)+' | You Got: '+fmt(b.pelam)+' | Jhorti: '+fmt(b.jhorti)+'</div></div>'
-+'<hr style="border:none;border-top:1px dashed #ddd;margin:10px 0">'
-+'<h2>🧾 Notun Entry - Ei Dokan er Jonno</h2>'
-+entryFormHtml()
-+'<hr style="border:none;border-top:1px dashed #ddd;margin:10px 0">'
-+'<h2>📒 Ei Dokan er Transaction Gulo</h2>'
-+entriesHtml(s,i)
-+'<div class="row"><button class="rptBtn" onclick="openReport()">📊 Report</button><button class="small del" onclick="deleteShop()">Ei Dokan Delete</button></div>'
-+reportBoxHtml()
-+'</div>';
+  let q=(document.getElementById('shopSearch').value||'').toLowerCase();
+  let td=0,tp=0,tj=0,html='';
+  data.shops.forEach(function(s,i){
+    let b=balOf(s);
+    if(b.bal>0)td+=b.bal;else tp+=(-b.bal);
+    tj+=b.jhorti;
+    if(q&&s.name.toLowerCase().indexOf(q)==-1)return;
+    let last=s.entries[0];
+    html+='<div class="entry shop" id="shopRow'+i+'" onclick="openShop('+i+')">'
+      +'<span><b>'+esc(s.name)+'</b><br><small>🕐 '+(last?esc(last.time||''):'Kono entry nei')+'</small></span>'
+      +'<span style="text-align:right">'+balNum(b.bal)+'</span></div>';
+    if(current===i){
+      html+='<div style="border:1px solid #eee;border-radius:10px;padding:10px;margin:2px 0 12px;background:#fffdf5">'
+      +'<div class="bal">'+balText(b.bal)
+      +'<div style="font-size:13px;color:#666;font-weight:400">You Gave: '+fmt(b.dilam)
+      +' | You Got: '+fmt(b.pelam)+' | Jhorti: '+fmt(b.jhorti)+'</div></div>'
+      +'<hr style="border:none;border-top:1px dashed #ddd;margin:10px 0">'
+      +'<h2>'+(editing?'✏️ Entry Edit Koro':'🧾 Notun Entry - Ei Dokan er Jonno')+'</h2>'
+      +entryFormHtml()
+      +'<hr style="border:none;border-top:1px dashed #ddd;margin:10px 0">'
+      +'<h2>📒 Ei Dokan er Transaction Gulo</h2>'+entriesHtml(s,i)
+      +'<div class="row"><button class="rptBtn" onclick="openReport()">📊 Report</button>'
+      +'<button class="small del" onclick="deleteShop()">Ei Dokan Delete</button></div>'
+      +reportBoxHtml()+'</div>';
+    }
+  });
+  document.getElementById('shopList').innerHTML=html||'Kono dokan nei. Upor theke add koro.';
+  let sel=document.getElementById('shopSel');
+  if(sel){
+    sel.innerHTML='';
+    data.shops.forEach(function(s,i){
+      let o=document.createElement('option');o.value=i;o.textContent=s.name;sel.appendChild(o);
+    });
+    if(current!==null&&data.shops[current])sel.value=current;
+  }
+  document.getElementById('tDebo').innerText=fmt(td)+' Laal';
+  document.getElementById('tPabo').innerText=fmt(tp)+' Laal';
+  document.getElementById('tJhorti').innerText=fmt(tj)+' Laal';
 }
-});
-document.getElementById('shopList').innerHTML=html||'Kono dokan nei. Upor theke add koro.';
-let sel=document.getElementById('shopSel');
-if(sel){
-sel.innerHTML='';
-data.shops.forEach(function(s,i){sel.innerHTML+='<option value="'+i+'">'+s.name+'</option>';});
-if(current!==null&&data.shops[current])sel.value=current;
-}
-document.getElementById('tDebo').innerText=fmt(td)+' Laal';
-document.getElementById('tPabo').innerText=fmt(tp)+' Laal';
-document.getElementById('tJhorti').innerText=fmt(tj)+' Laal';
-}
-(function(){let today=new Date().toISOString().slice(0,10);document.getElementById('allFrom').value=today.slice(0,8)+'01';document.getElementById('allTo').value=today;})();
+(function(){let today=todayLocal();
+  document.getElementById('allFrom').value=today.slice(0,8)+'01';
+  document.getElementById('allTo').value=today;})();
 document.getElementById('cloudURL').value=cloudURL;
 document.getElementById('cloudKey').value=cloudKey;
-if(cloudURL&&cloudKey){cloudStatus('☁️ Cloud connect kora ache - khullei Cloud theke notun data ana hobe');loadFromCloud(false);}
+if(cloudURL&&cloudKey){cloudStatus('☁️ Cloud connect kora ache');loadFromCloud(false);}
 render();
 </script>
 </body>
