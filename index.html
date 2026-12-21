@@ -52,7 +52,6 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 <h1>🏭 Sona Khata</h1>
 <p style="text-align:center;color:#666;font-size:13px">Karkhana - Dokan Hisab | Sudhu LAAL e</p>
 <p id="cloudMini" style="text-align:center;font-size:12px;color:#1e8449">☁️ Firebase: setup kora nei</p>
-
 <div class="card">
 <div class="row">
 <div style="text-align:center"><div class="grey" style="font-size:12px">You Will Give</div><div class="bal green" id="tDebo">0.00 Laal</div></div>
@@ -60,23 +59,15 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 </div>
 <div style="text-align:center;font-size:14px">⚖️ Total Jhorti (Sob Dokan): <b style="color:#e67e22" id="tJhorti">0.00 Laal</b></div>
 </div>
-
 <div class="card">
 <button class="rptBtn" onclick="toggleAllReport()">📊 Sob Dokan er Report</button>
 <div id="allReportBox" style="display:none">
-<div class="row">
-<div><small>Kon Date Theke</small><input type="date" id="allFrom"></div>
-<div><small>Kon Date Obdhi</small><input type="date" id="allTo"></div>
-</div>
+<div class="row"><div><small>Kon Date Theke</small><input type="date" id="allFrom"></div><div><small>Kon Date Obdhi</small><input type="date" id="allTo"></div></div>
 <button class="rptBtn" onclick="makeAllReport()">Sob Dokan er Report Banau</button>
 <div id="allReportArea" style="display:none"></div>
-<div class="row" id="allReportBtns" style="display:none">
-<button onclick="window.print()">🖨️ PDF Download</button>
-<button class="waBtn" onclick="shareAllWA()">📲 WhatsApp e Pathao</button>
+<div class="row" id="allReportBtns" style="display:none"><button onclick="window.print()">🖨️ PDF Download</button><button class="waBtn" onclick="shareAllWA()">📲 WhatsApp e Pathao</button></div>
 </div>
 </div>
-</div>
-
 <div class="card">
 <button style="background:#2c3e50" onclick="toggleAddShop()">➕ Notun Dokan</button>
 <div id="addShopBox" style="display:none">
@@ -85,130 +76,110 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 <button onclick="addShop()">Dokan Add Koro</button>
 </div>
 </div>
-
 <div class="card">
 <h2>🏪 Dokan List</h2>
 <input id="shopSearch" placeholder="🔍 Dokan khujo - naam likho" oninput="render()">
 <div id="shopList"></div>
 </div>
-
 <div class="card" style="padding:10px 14px">
 <details>
 <summary>☁️ Cloud Save - Firebase + 💾 Backup <span style="font-weight:400;color:#666;font-size:12px">- chap diye kholo</span></summary>
 <p class="grey" style="font-size:13px">Cloud Key ta lomba ar gopon rekho. Key jane mane data jane.</p>
 <input id="cloudURL" placeholder="Firebase Database URL">
 <input id="cloudKey" type="password" placeholder="Cloud Key - lomba secret code">
-<div class="row">
-<button onclick="saveCloudSettings()">☁️ Cloud Setting Save</button>
-<button class="rptBtn" onclick="cloudSave(true)">☁️ Ekhoni Cloud e Save</button>
-</div>
+<div class="row"><button onclick="saveCloudSettings()">☁️ Cloud Setting Save</button><button class="rptBtn" onclick="cloudSave(true)">☁️ Ekhoni Cloud e Save</button></div>
 <button onclick="loadFromCloud(true)">⬇️ Cloud theke Data Anbo</button>
 <p id="cloudStatus" class="grey" style="font-size:12px">Cloud setup kora nei</p>
 <hr style="border:none;border-top:1px dashed #ddd;margin:12px 0">
 <h2>💾 Data Backup - File</h2>
-<div class="row">
-<button onclick="exportData()">⬇️ Backup Download</button>
-<button class="rptBtn" onclick="document.getElementById('importFile').click()">📂 Backup Restore</button>
-</div>
+<div class="row"><button onclick="exportData()">⬇️ Backup Download</button><button class="rptBtn" onclick="document.getElementById('importFile').click()">📂 Backup Restore</button></div>
 <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
 </details>
 </div>
-
 <script>
 let data=JSON.parse(localStorage.getItem('sonaKhata')||'{"shops":[]}');
-let current=null, calcVal='', calcTarget='laal', lastReport='', lastAllReport='', editing=null;
+let current=null,calcVal='',calcTarget='laal',lastReport='',lastAllReport='',editing=null;
 let cloudURL=(localStorage.getItem('sonaCloudURL')||'').replace(/\/$/,'');
 let cloudKey=localStorage.getItem('sonaCloudKey')||'';
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fmt(n){return (Math.round(n*100)/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
-function bn2en(s){return String(s||'').replace(/[০১২৩৪৫৬৭৮৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d);});}
+function bn2en(s){return String(s||'').replace(/[০১২৩৪৫৬৭৮৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));}
 function todayLocal(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function cloudStatus(t){document.getElementById('cloudStatus').innerText=t;document.getElementById('cloudMini').innerText=t;}
 function shopTime(s){if(s.lastActive)return s.lastActive;let e=s.entries&&s.entries[0];if(e&&entryDate(e))return new Date(entryDate(e)+'T00:00:00').getTime();return 0;}
 async function cloudPath(){if(!cloudURL||!cloudKey)return '';let buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sonaKhata:'+cloudKey));let hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');return cloudURL+'/sonaKhata/'+hex+'.json';}
-function localIsEmpty(){if(!data.shops||!data.shops.length)return true;return !data.shops.some(s=>s.entries&&s.entries.length);}
-async function saveCloudSettings(){
-cloudURL=document.getElementById('cloudURL').value.trim().replace(/\/$/,'');cloudKey=document.getElementById('cloudKey').value.trim();
+function localIsEmpty(){return !data.shops||!data.shops.length||!data.shops.some(s=>s.entries&&s.entries.length);}
+async function saveCloudSettings(){cloudURL=document.getElementById('cloudURL').value.trim().replace(/\/$/,'');cloudKey=document.getElementById('cloudKey').value.trim();
 if(!cloudURL||!cloudKey)return alert('Database URL ar Cloud Key 2 toi dao');
 if(cloudKey.length<10)return alert('Cloud Key ta aro lomba dao, kom se kom 10 ta okkhor');
 if(cloudURL.indexOf('https://')!==0)return alert('URL ta https:// diye suru hote hobe');
 localStorage.setItem('sonaCloudURL',cloudURL);localStorage.setItem('sonaCloudKey',cloudKey);cloudStatus('☁️ Cloud check korchi...');
-try{let r=await fetch(await cloudPath());let res=await r.json();
+try{let res=await (await fetch(await cloudPath())).json();
 if(res&&res.data&&res.data.shops&&localIsEmpty()){data=res.data;localStorage.setItem('sonaKhata',JSON.stringify(data));localStorage.setItem('sonaKhataTime',res.updated||Date.now());current=null;editing=null;render();cloudStatus('☁️ Cloud theke purono data fire eseche ✅');alert('Cloud theke tomar purono sob data fire eseche ✅');}
-else{cloudStatus('☁️ Cloud connect hoye gelo ✅');cloudSave(true);}
-}catch(e){cloudStatus('⚠️ Cloud connect holo na - net / URL check koro');}}
+else{cloudStatus('☁️ Cloud connect hoye gelo ✅');cloudSave(true);}}catch(e){cloudStatus('⚠️ Cloud connect holo na - net / URL check koro');}}
 async function cloudSave(manual){let p=await cloudPath();if(!p)return;let stamp=Date.now();localStorage.setItem('sonaKhataTime',stamp);cloudStatus('☁️ Cloud e save hocche...');
-try{let r=await fetch(p,{method:'PUT',body:JSON.stringify({data:data,updated:stamp})});if(!r.ok)throw 0;cloudStatus('☁️ Cloud e save hoye gelo ✅ '+new Date(stamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}));if(manual)alert('Cloud e save hoye gelo ✅');}
-catch(e){cloudStatus('⚠️ Cloud e save holo na - net / URL check koro');}}
+try{let r=await fetch(p,{method:'PUT',body:JSON.stringify({data:data,[STRIPPED] 0;cloudStatus('☁️ Cloud e save hoye gelo ✅ '+new Date(stamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}));if(manual)alert('Cloud e save hoye gelo ✅');}catch(e){cloudStatus('⚠️ Cloud e save holo na');}}
 async function loadFromCloud(manual){let p=await cloudPath();if(!p){if(manual)alert('Age Cloud Setting Save koro');return;}cloudStatus('☁️ Cloud theke data ana hocche...');
-try{let r=await fetch(p);let res=await r.json();
+try{let res=await (await fetch(p)).json();
 if(!res||!res.data||!res.data.shops){cloudStatus('☁️ Cloud e kono data nei');if(manual)alert('Cloud e kono data pelam na');return;}
-let localTime=parseInt(localStorage.getItem('sonaKhataTime')||'0');
-if(!manual&&res.updated&&res.updated<=localTime){cloudStatus('☁️ Cloud e notun kichu nei');return;}
+if(!manual&&res.updated&&res.updated<=parseInt(localStorage.getItem('sonaKhataTime')||'0')){cloudStatus('☁️ Cloud e notun kichu nei');return;}
 if(manual&&!confirm('Cloud er data diye ekhon kar data bodle jabe. Pakka?'))return;
 data=res.data;current=null;editing=null;localStorage.setItem('sonaKhataTime',res.updated||Date.now());localStorage.setItem('sonaKhata',JSON.stringify(data));render();cloudStatus('☁️ Cloud theke data chole eseche ✅');if(manual)alert('Cloud theke sob data chole eseche ✅');
 }catch(e){cloudStatus('⚠️ Cloud theke ana gelo na');}}
 function save(){localStorage.setItem('sonaKhata',JSON.stringify(data));localStorage.setItem('sonaKhataTime',Date.now());render();cloudSave(false);}
 function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='sona-khata-backup-'+todayLocal()+'.json';a.click();alert('Backup file download hoye gelo ✅');}
-function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=function(){try{let d=JSON.parse(r.result);if(!d.shops)throw 0;if(!confirm('Restore korle backup er data chole asbe. Pakka?'))return;data=d;current=null;editing=null;save();alert('Backup restore hoye gelo ✅');}catch(e){alert('Ei file ta thik backup file na');}};r.readAsText(f);ev.target.value='';}
-function setType(t){document.getElementById('etype').value=t;document.getElementById('optGave').classList.toggle('sel',t=='dilam');document.getElementById('optGot').classList.toggle('sel',t=='pelam');document.getElementById('jhortiWrap').style.display=(t=='dilam')?'block':'none';document.getElementById('jhortiIn').style.display=(t=='dilam')?'block':'none';}
-function openShop(i){current=(current===i)?null:i;editing=null;render();if(current!==null){let r=document.getElementById('shopRow'+current);if(r)r.scrollIntoView();}}
-function toggleAddShop(){let b=document.getElementById('addShopBox');b.style.display=(b.style.display=='none')?'block':'none';}
-function toggleAllReport(){let b=document.getElementById('allReportBox');b.style.display=(b.style.display=='none')?'block':'none';}
+function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.shops)throw 0;if(!confirm('Restore korle backup er data chole asbe. Pakka?'))return;data=d;current=null;editing=null;save();alert('Backup restore hoye gelo ✅');}catch(e){alert('Ei file ta thik backup file na');}};r.readAsText(f);ev.target.value='';}
+function setType(t){document.getElementById('etype').value=t;document.getElementById('optGave').classList.toggle('sel',t=='dilam');document.getElementById('optGot').classList.toggle('sel',t=='pelam');document.getElementById('jhortiWrap').style.display=t=='dilam'?'block':'none';document.getElementById('jhortiIn').style.display=t=='dilam'?'block':'none';}
+function openShop(i){current=current===i?null:i;editing=null;render();if(current!==null)document.getElementById('shopRow'+current)?.scrollIntoView();}
+function toggleAddShop(){let b=document.getElementById('addShopBox');b.style.display=b.style.display=='none'?'block':'none';}
+function toggleAllReport(){let b=document.getElementById('allReportBox');b.style.display=b.style.display=='none'?'block':'none';}
 function openCalc(id){calcTarget=id;document.getElementById('calcBox').style.display='block';calcVal=document.getElementById(id).value||'';document.getElementById('calcDisp').value=calcVal;document.getElementById('calcBox').scrollIntoView({block:'nearest'});}
 function cShow(){document.getElementById('calcDisp').value=calcVal;if(/^[0-9.]+$/.test(calcVal))document.getElementById(calcTarget).value=calcVal;}
 function cPress(v){calcVal+=v;cShow();}
 function cClear(){calcVal='';document.getElementById(calcTarget).value='';cShow();}
 function cBack(){calcVal=calcVal.slice(0,-1);cShow();}
-function cEq(){try{if(!/^[0-9+\-*/.()% ]+$/.test(calcVal))throw 0;let s=calcVal.replace(/%/g,'/100');let r=Function('"use strict";return ('+s+')')();calcVal=String(Math.round(r*100)/100);document.getElementById(calcTarget).value=calcVal;cShow();}catch(e){alert('Hisab ta thik kore lekho');}}
+function cEq(){try{if(!/^[0-9+\-*/.()% ]+$/.test(calcVal))throw 0;let r=Function('"use strict";return ('+calcVal.replace(/%/g,'/100')+')')();calcVal=String(Math.round(r*100)/100);document.getElementById(calcTarget).value=calcVal;cShow();}catch(e){alert('Hisab ta thik kore lekho');}}
 function cDone(){if(calcVal)cEq();document.getElementById('calcBox').style.display='none';}
 function entryDate(e){if(e.d)return e.d;if(e.date){let p=bn2en(e.date).split('/');if(p.length==3)return p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');}return '';}
-function entryBal(e){if(e.type=='pelam')return e.laal;if(e.type=='dilam')return -(e.laal+(e.jhorti||0));if(e.type=='jhorti')return -e.laal;return 0;}
-function balOf(s){let p=0,d=0,j=0;s.entries.forEach(function(e){if(e.type=='pelam')p+=e.laal;if(e.type=='dilam'){d+=e.laal;j+=(e.jhorti||0);}if(e.type=='jhorti')j+=e.laal;});return {bal:p-d-j,pelam:p,dilam:d+j,jhorti:j};}
-function balText(b){if(b>0)return '<span class="green">You Will Give: '+fmt(b)+' Laal</span>';if(b<0)return '<span class="red">You Will Get: '+fmt(-b)+' Laal</span>';return '<span class="grey">Hisab Clear ✅</span>';}
-function balNum(b){if(b>0)return '<span class="shopBal green">'+fmt(b)+' Laal</span>';if(b<0)return '<span class="shopBal red">'+fmt(-b)+' Laal</span>';return '<span class="shopBal grey">0.00 Laal</span>';}
-function crdr(b){if(b>0)return fmt(b)+' Cr';if(b<0)return '<span class="red">'+fmt(-b)+' Dr</span>';return '0.00';}
-function fmtDate(iso){if(!iso)return '';return new Date(iso+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}
+function entryBal(e){return e.type=='pelam'?e.laal:e.type=='dilam'?-(e.laal+(e.jhorti||0)):e.type=='jhorti'?-e.laal:0;}
+function balOf(s){let p=0,d=0,j=0;s.entries.forEach(e=>{if(e.type=='pelam')p+=e.laal;if(e.type=='dilam'){d+=e.laal;j+=e.jhorti||0;}if(e.type=='jhorti')j+=e.laal;});return{bal:p-d-j,pelam:p,dilam:d+j,jhorti:j};}
+function balText(b){return b>0?'<span class="green">You Will Give: '+fmt(b)+' Laal</span>':b<0?'<span class="red">You Will Get: '+fmt(-b)+' Laal</span>':'<span class="grey">Hisab Clear ✅</span>';}
+function balNum(b){return b>0?'<span class="shopBal green">'+fmt(b)+' Laal</span>':b<0?'<span class="shopBal red">'+fmt(-b)+' Laal</span>':'<span class="shopBal grey">0.00 Laal</span>';}
+function crdr(b){return b>0?fmt(b)+' Cr':b<0?'<span class="red">'+fmt(-b)+' Dr</span>':'0.00';}
+function fmtDate(iso){return iso?new Date(iso+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'';}
 function addShop(){let n=document.getElementById('shopName').value.trim();if(!n)return alert('Dokan er naam dao');data.shops.push({name:n,phone:document.getElementById('shopPhone').value.trim(),entries:[],lastActive:Date.now()});document.getElementById('shopName').value='';document.getElementById('shopPhone').value='';document.getElementById('addShopBox').style.display='none';save();}
-function addEntry(){
-let si=+document.getElementById('shopSel').value;let l=parseFloat(document.getElementById('laal').value);
+function addEntry(){let si=+document.getElementById('shopSel').value,l=parseFloat(document.getElementById('laal').value);
 if(isNaN(si)||!data.shops[si]||!(l>0))return alert('Dokan ar Laal 2 toi dao');
-let t=document.getElementById('etype').value;let j=(t=='dilam')?(parseFloat(document.getElementById('jhortiIn').value)||0):0;let note=document.getElementById('note').value;
+let t=document.getElementById('etype').value,j=t=='dilam'?parseFloat(document.getElementById('jhortiIn').value)||0:0,note=document.getElementById('note').value;
 if(editing){let e=data.shops[editing.si].entries[editing.ei];e.type=t;e.laal=l;e.jhorti=j;e.note=note;current=editing.si;editing=null;}
 else{let now=new Date();data.shops[si].entries.unshift({type:t,laal:l,jhorti:j,note:note,d:todayLocal(),date:now.toLocaleDateString('en-IN'),time:now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});current=si;}
-data.shops[current].lastActive=Date.now();save();let r=document.getElementById('shopRow'+current);if(r)r.scrollIntoView();}
+data.shops[current].lastActive=Date.now();save();document.getElementById('shopRow'+current)?.scrollIntoView();}
 function cancelEdit(){editing=null;render();}
 function deleteShop(){if(!confirm('Ei dokan er sob hisab muche jabe, pakka?'))return;data.shops.splice(current,1);current=null;editing=null;save();}
 function delEntry(si,ei){if(!confirm('Ei entry ta muche debo?'))return;data.shops[si].entries.splice(ei,1);editing=null;save();}
-function editEntry(si,ei){editing={si:si,ei:ei};current=si;render();let e=data.shops[si].entries[ei];document.getElementById('shopSel').value=si;setType(e.type=='pelam'?'pelam':'dilam');document.getElementById('laal').value=e.laal;document.getElementById('jhortiIn').value=e.jhorti||'';document.getElementById('note').value=e.note||'';let r=document.getElementById('shopRow'+si);if(r)r.scrollIntoView();}
-function openReport(){let rb=document.getElementById('reportBox');rb.style.display=(rb.style.display=='none')?'block':'none';let today=todayLocal(),first=today.slice(0,8)+'01';if(!document.getElementById('fromDate').value)document.getElementById('fromDate').value=first;if(!document.getElementById('toDate').value)document.getElementById('toDate').value=today;}
+function editEntry(si,ei){editing={si,ei};current=si;render();let e=data.shops[si].entries[ei];document.getElementById('shopSel').value=si;setType(e.type=='pelam'?'pelam':'dilam');document.getElementById('laal').value=e.laal;document.getElementById('jhortiIn').value=e.jhorti||'';document.getElementById('note').value=e.note||'';document.getElementById('shopRow'+si)?.scrollIntoView();}
+function openReport(){let rb=document.getElementById('reportBox');rb.style.display=rb.style.display=='none'?'block':'none';let today=todayLocal();if(!document.getElementById('fromDate').value)document.getElementById('fromDate').value=today.slice(0,8)+'01';if(!document.getElementById('toDate').value)document.getElementById('toDate').value=today;}
 function reportHead(title,sub,f,t){return '<div class="rptHead"><h2>'+esc(title)+'</h2>'+(sub?'<p>'+esc(sub)+'</p>':'')+'<p>('+fmtDate(f)+' - '+fmtDate(t)+')</p></div>';}
-function makeReport(){
-let s=data.shops[current];let f=document.getElementById('fromDate').value,t=document.getElementById('toDate').value;if(!f||!t)return alert('2 to datei dao');
-let opening=0;s.entries.forEach(function(e){if(entryDate(e)<f)opening+=entryBal(e);});
-let list=s.entries.filter(function(e){let d=entryDate(e);return d>=f&&d<=t;}).reverse();
-let debit=0,credit=0,jh=0,run=opening,rows='';
-list.forEach(function(e){let tot=e.laal+(e.jhorti||0),dr='',cr='';if(e.type=='pelam'){cr=fmt(tot);credit+=tot;}else{dr=fmt(tot);debit+=tot;}if(e.type=='dilam')jh+=(e.jhorti||0);if(e.type=='jhorti')jh+=e.laal;run+=entryBal(e);
+function makeReport(){let s=data.shops[current],f=document.getElementById('fromDate').value,t=document.getElementById('toDate').value;if(!f||!t)return alert('2 to datei dao');
+let opening=0;s.entries.forEach(e=>{if(entryDate(e)<f)opening+=entryBal(e);});
+let list=s.entries.filter(e=>{let d=entryDate(e);return d>=f&&d<=t;}).reverse(),debit=0,credit=0,jh=0,run=opening,rows='';
+list.forEach(e=>{let tot=e.laal+(e.jhorti||0),dr='',cr='';if(e.type=='pelam'){cr=fmt(tot);credit+=tot;}else{dr=fmt(tot);debit+=tot;}if(e.type=='dilam')jh+=e.jhorti||0;if(e.type=='jhorti')jh+=e.laal;run+=entryBal(e);
 rows+='<tr><td>'+fmtDate(entryDate(e))+'</td><td>'+esc(e.note||'')+(e.jhorti?'<br><small>Dilam '+fmt(e.laal)+' + Jhorti '+fmt(e.jhorti)+'</small>':'')+'</td><td style="text-align:right;color:#c0392b">'+dr+'</td><td style="text-align:right;color:#1e8449">'+cr+'</td><td style="text-align:right">'+crdr(run)+'</td></tr>';});
-let net=opening+credit-debit;let netTxt=net>0?'You Will Give: '+fmt(net)+' Laal (Cr)':net<0?'You Will Get: '+fmt(-net)+' Laal (Dr)':'Hisab Clear';
-let now=new Date();let gen=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+' | '+now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'2-digit'});
+let net=opening+credit-debit,netTxt=net>0?'You Will Give: '+fmt(net)+' Laal (Cr)':net<0?'You Will Get: '+fmt(-net)+' Laal (Dr)':'Hisab Clear',now=new Date();
 document.getElementById('reportArea').innerHTML=reportHead(s.name+' Statement',s.phone?'Phone Number: '+s.phone:'',f,t)
 +'<div class="rptBoxes"><div class="rptBox"><small>Opening Balance</small><b class="green">'+crdr(opening)+'</b><small class="sub">(on '+fmtDate(f)+')</small></div><div class="rptBox"><small>Total Debit(-)</small><b>'+fmt(debit)+'</b></div><div class="rptBox"><small>Total Credit(+)</small><b>'+fmt(credit)+'</b></div><div class="rptBox"><small>Net Balance</small><b class="green">'+crdr(net)+'</b></div><div class="rptBox jh"><small>Total Jhorti ⚖️</small><b>'+fmt(jh)+'</b><small class="sub">Ei period e</small></div></div>'
-+'<p style="font-size:13px">No. of Entries: '+list.length+'</p>'
-+'<table><tr><th>Date</th><th>Details</th><th style="text-align:right">Debit(-)</th><th style="text-align:right">Credit(+)</th><th style="text-align:right">Balance</th></tr>'
++'<p style="font-size:13px">No. of Entries: '+list.length+'</p><table><tr><th>Date</th><th>Details</th><th style="text-align:right">Debit(-)</th><th style="text-align:right">Credit(+)</th><th style="text-align:right">Balance</th></tr>'
 +(rows||'<tr><td colspan="5">Ei date e kono entry nei</td></tr>')
 +'<tr><td colspan="2"><b>Grand Total</b></td><td style="text-align:right"><b>'+fmt(debit)+'</b></td><td style="text-align:right"><b>'+fmt(credit)+'</b></td><td style="text-align:right"><b>'+crdr(net)+'</b></td></tr></table>'
-+'<p style="font-size:12px;color:#888;margin-top:8px">Report Generated: '+gen+'</p>';
++'<p style="font-size:12px;color:#888;margin-top:8px">Report Generated: '+now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+' | '+now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'2-digit'})+'</p>';
 document.getElementById('reportArea').style.display='block';document.getElementById('reportBtns').style.display='flex';
 lastReport='🏭 Sona Khata - '+s.name+' Statement\nPeriod: '+fmtDate(f)+' - '+fmtDate(t)+'\nOpening Balance: '+fmt(opening)+' Laal\nTotal Debit: '+fmt(debit)+' Laal\nTotal Credit: '+fmt(credit)+' Laal\nTotal Jhorti: '+fmt(jh)+' Laal\nNet Balance: '+netTxt;}
 function shareWA(){if(!lastReport)return alert('Age Report Banau');window.open('https://wa.me/?text='+encodeURIComponent(lastReport),'_blank');}
-function makeAllReport(){
-let f=document.getElementById('allFrom').value,t=document.getElementById('allTo').value;if(!f||!t)return alert('2 to datei dao');
+function makeAllReport(){let f=document.getElementById('allFrom').value,t=document.getElementById('allTo').value;if(!f||!t)return alert('2 to datei dao');
 let opening=0,debit=0,credit=0,jh=0,rows='';
-data.shops.forEach(function(s){let op=0,d=0,c=0,j=0;s.entries.forEach(function(e){let dt=entryDate(e);if(dt<f)op+=entryBal(e);if(dt>=f&&dt<=t){if(e.type=='pelam')c+=e.laal;else d+=e.laal+(e.jhorti||0);if(e.type=='dilam')j+=(e.jhorti||0);if(e.type=='jhorti')j+=e.laal;}});
-opening+=op;debit+=d;credit+=c;jh+=j;
-if(d||c||j)rows+='<tr><td><b>'+esc(s.name)+'</b></td><td style="text-align:right">'+fmt(d)+'</td><td style="text-align:right">'+fmt(c)+'</td><td style="text-align:right">'+fmt(j)+'</td><td style="text-align:right">'+crdr(op+c-d)+'</td></tr>';});
-let net=opening+credit-debit;let netTxt=net>0?'You Will Give: '+fmt(net)+' Laal (Cr)':net<0?'You Will Get: '+fmt(-net)+' Laal (Dr)':'Hisab Clear';
+data.shops.forEach(s=>{let op=0,d=0,c=0,j=0;s.entries.forEach(e=>{let dt=entryDate(e);if(dt<f)op+=entryBal(e);if(dt>=f&&dt<=t){if(e.type=='pelam')c+=e.laal;else d+=e.laal+(e.jhorti||0);if(e.type=='dilam')j+=e.jhorti||0;if(e.type=='jhorti')j+=e.laal;}});
+opening+=op;debit+=d;credit+=c;jh+=j;if(d||c||j)rows+='<tr><td><b>'+esc(s.name)+'</b></td><td style="text-align:right">'+fmt(d)+'</td><td style="text-align:right">'+fmt(c)+'</td><td style="text-align:right">'+fmt(j)+'</td><td style="text-align:right">'+crdr(op+c-d)+'</td></tr>';});
+let net=opening+credit-debit,netTxt=net>0?'You Will Give: '+fmt(net)+' Laal (Cr)':net<0?'You Will Get: '+fmt(-net)+' Laal (Dr)':'Hisab Clear';
 document.getElementById('allReportArea').innerHTML=reportHead('🏭 Sob Dokan - Total Statement','',f,t)
 +'<div class="rptBoxes"><div class="rptBox"><small>Opening Balance</small><b class="green">'+crdr(opening)+'</b></div><div class="rptBox"><small>Total Debit(-)</small><b>'+fmt(debit)+'</b></div><div class="rptBox"><small>Total Credit(+)</small><b>'+fmt(credit)+'</b></div><div class="rptBox"><small>Net Balance</small><b class="green">'+crdr(net)+'</b></div><div class="rptBox jh"><small>Total Jhorti ⚖️</small><b>'+fmt(jh)+'</b></div></div>'
 +'<table><tr><th>Dokan</th><th style="text-align:right">Debit(-)</th><th style="text-align:right">Credit(+)</th><th style="text-align:right">Jhorti</th><th style="text-align:right">Balance</th></tr>'
@@ -217,8 +188,7 @@ document.getElementById('allReportArea').innerHTML=reportHead('🏭 Sob Dokan - 
 document.getElementById('allReportArea').style.display='block';document.getElementById('allReportBtns').style.display='flex';
 lastAllReport='🏭 Sona Khata - Sob Dokan Total Report\nPeriod: '+fmtDate(f)+' - '+fmtDate(t)+'\nOpening Balance: '+fmt(opening)+' Laal\nTotal Debit: '+fmt(debit)+' Laal\nTotal Credit: '+fmt(credit)+' Laal\nTotal Jhorti: '+fmt(jh)+' Laal\nNet Balance: '+netTxt;}
 function shareAllWA(){if(!lastAllReport)return alert('Age Report Banau');window.open('https://wa.me/?text='+encodeURIComponent(lastAllReport),'_blank');}
-function entryFormHtml(){
-return '<select id="shopSel"></select>'
+function entryFormHtml(){return '<select id="shopSel"></select>'
 +'<div class="row"><button type="button" class="opt gave sel" id="optGave" onclick="setType(\'dilam\')">You Gave</button><button type="button" class="opt got" id="optGot" onclick="setType(\'pelam\')">You Got</button></div>'
 +'<input type="hidden" id="etype" value="dilam">'
 +'<div class="row"><input id="laal" readonly onclick="openCalc(\'laal\')" placeholder="Koto Laal Dilam? 🧮"><input id="jhortiIn" readonly onclick="openCalc(\'jhortiIn\')" placeholder="Jhorti Laal 🧮"></div>'
@@ -228,23 +198,21 @@ return '<select id="shopSel"></select>'
 +'<button type="button" onclick="cPress(\'4\')">4</button><button type="button" onclick="cPress(\'5\')">5</button><button type="button" onclick="cPress(\'6\')">6</button><button type="button" class="op" onclick="cPress(\'*\')">×</button>'
 +'<button type="button" onclick="cPress(\'1\')">1</button><button type="button" onclick="cPress(\'2\')">2</button><button type="button" onclick="cPress(\'3\')">3</button><button type="button" class="op" onclick="cPress(\'-\')">−</button>'
 +'<button type="button" onclick="cPress(\'0\')">0</button><button type="button" onclick="cPress(\'.\')">.</button><button type="button" onclick="cPress(\'%\')">%</button><button type="button" class="op" onclick="cPress(\'+\')">+</button>'
-+'<button type="button" onclick="cBack()">⌫</button><button type="button" class="eq" onclick="cEq()">=</button><button type="button" class="eq" style="grid-column:span 2" onclick="cDone()">✔️ Hoye Geche</button>'
-+'</div></div>'
++'<button type="button" onclick="cBack()">⌫</button><button type="button" class="eq" onclick="cEq()">=</button><button type="button" class="eq" style="grid-column:span 2" onclick="cDone()">✔️ Hoye Geche</button></div></div>'
 +'<input id="note" placeholder="Note - jemon Churi 4 pis, Chalan 12">'
 +(editing?'<div class="row"><button onclick="addEntry()">✏️ Edit Save Koro</button><button class="small" onclick="cancelEdit()">Cancel</button></div>':'<button onclick="addEntry()">Entry Save Koro</button>');}
-function entriesHtml(s,i){let eh='';s.entries.forEach(function(e,ei){let lbl=e.type=='pelam'?'You Got':e.type=='dilam'?'You Gave':'⚖️ Jhorti';let cls=e.type=='pelam'?'out':e.type=='dilam'?'in':'jhor';let tot=e.laal+(e.jhorti||0);
+function entriesHtml(s,i){let eh='';s.entries.forEach((e,ei)=>{let lbl=e.type=='pelam'?'You Got':e.type=='dilam'?'You Gave':'⚖️ Jhorti',cls=e.type=='pelam'?'out':e.type=='dilam'?'in':'jhor',tot=e.laal+(e.jhorti||0);
 eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+esc(e.note||'')+'<br><small>📅 '+esc(bn2en(e.date||''))+' 🕐 '+esc(bn2en(e.time||''))+'</small></span><span style="text-align:right"><b>'+fmt(tot)+' Laal</b>'+(e.jhorti?'<br><small>Dilam '+fmt(e.laal)+' + Jhorti '+fmt(e.jhorti)+'</small>':'')+'<br><button class="mini edit" onclick="editEntry('+i+','+ei+')">✏️ Edit</button> <button class="mini del" onclick="delEntry('+i+','+ei+')">🗑️ Delete</button></span></div>';});return eh||'Kono entry nei.';}
 function reportBoxHtml(){return '<div id="reportBox" style="display:none"><h2>📊 Report - Date Select Koro</h2><div class="row"><div><small>Kon Date Theke</small><input type="date" id="fromDate"></div><div><small>Kon Date Obdhi</small><input type="date" id="toDate"></div></div><button onclick="makeReport()">Report Banau</button><div id="reportArea" style="display:none"></div><div class="row" id="reportBtns" style="display:none"><button onclick="window.print()">🖨️ PDF Download</button><button class="waBtn" onclick="shareWA()">📲 WhatsApp e Pathao</button></div></div>';}
-function render(){
-let q=(document.getElementById('shopSearch').value||'').toLowerCase();let td=0,tp=0,tj=0,html='';
-let order=data.shops.map(function(s,i){return i;});order.sort(function(a,b){return shopTime(data.shops[b])-shopTime(data.shops[a]);});
-order.forEach(function(i){let s=data.shops[i];let b=balOf(s);if(b.bal>0)td+=b.bal;else tp+=(-b.bal);tj+=b.jhorti;
+function render(){let q=(document.getElementById('shopSearch').value||'').toLowerCase(),td=0,tp=0,tj=0,html='';
+let order=data.shops.map((s,i)=>i);order.sort((a,b)=>shopTime(data.shops[b])-shopTime(data.shops[a]));
+order.forEach(i=>{let s=data.shops[i],b=balOf(s);if(b.bal>0)td+=b.bal;else tp+=-b.bal;tj+=b.jhorti;
 if(q&&s.name.toLowerCase().indexOf(q)==-1)return;let last=s.entries[0];
 html+='<div class="entry shop" id="shopRow'+i+'" onclick="openShop('+i+')"><span><b>'+esc(s.name)+'</b><br><small>'+(last?'📅 '+esc(bn2en(last.date||''))+' 🕐 '+esc(bn2en(last.time||'')):'Kono entry nei')+'</small></span><span style="text-align:right">'+balNum(b.bal)+'</span></div>';
-if(current===i){html+='<div style="border:1px solid #eee;border-radius:10px;padding:10px;margin:2px 0 12px;background:#fffdf5"><div class="bal">'+balText(b.bal)+'<div style="font-size:13px;color:#666;font-weight:400">You Gave: '+fmt(b.dilam)+' | You Got: '+fmt(b.pelam)+' | Jhorti: '+fmt(b.jhorti)+'</div></div><hr style="border:none;border-top:1px dashed #ddd;margin:10px 0"><h2>'+(editing?'✏️ Entry Edit Koro':'🧾 Notun Entry - Ei Dokan er Jonno')+'</h2>'+entryFormHtml()+'<hr style="border:none;border-top:1px dashed #ddd;margin:10px 0"><h2>📒 Ei Dokan er Transaction Gulo</h2>'+entriesHtml(s,i)+'<div class="row"><button class="rptBtn" onclick="openReport()">📊 Report</button><button class="small del" onclick="deleteShop()">Ei Dokan Delete</button></div>'+reportBoxHtml()+'</div>';}});
+if(current===i)html+='<div style="border:1px solid #eee;border-radius:10px;padding:10px;margin:2px 0 12px;background:#fffdf5"><div class="bal">'+balText(b.bal)+'</div><hr style="border:none;border-top:1px dashed #ddd;margin:10px 0"><h2>'+(editing?'✏️ Entry Edit Koro':'🧾 Notun Entry - Ei Dokan er Jonno')+'</h2>'+entryFormHtml()+'<hr style="border:none;border-top:1px dashed #ddd;margin:10px 0"><h2>📒 Ei Dokan er Transaction Gulo</h2>'+entriesHtml(s,i)+'<div class="row"><button class="rptBtn" onclick="openReport()">📊 Report</button><button class="small del" onclick="deleteShop()">Ei Dokan Delete</button></div>'+reportBoxHtml()+'</div>';});
 document.getElementById('shopList').innerHTML=html||'Kono dokan nei. Upor theke add koro.';
 let sel=document.getElementById('shopSel');
-if(sel){sel.innerHTML='';order.forEach(function(i){let o=document.createElement('option');o.value=i;o.textContent=data.shops[i].name;sel.appendChild(o);});if(current!==null&&data.shops[current])sel.value=current;}
+if(sel){sel.innerHTML='';order.forEach(i=>{let o=document.createElement('option');o.value=i;o.textContent=data.shops[i].name;sel.appendChild(o);});if(current!==null&&data.shops[current])sel.value=current;}
 document.getElementById('tDebo').innerText=fmt(td)+' Laal';document.getElementById('tPabo').innerText=fmt(tp)+' Laal';document.getElementById('tJhorti').innerText=fmt(tj)+' Laal';}
 (function(){let today=todayLocal();document.getElementById('allFrom').value=today.slice(0,8)+'01';document.getElementById('allTo').value=today;})();
 document.getElementById('cloudURL').value=cloudURL;document.getElementById('cloudKey').value=cloudKey;
