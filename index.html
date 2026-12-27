@@ -124,7 +124,6 @@ function localIsEmpty(){if(!data.shops||!data.shops.length)return true;return !d
 async function saveCloudSettings(){
 cloudURL=document.getElementById('cloudURL').value.trim().replace(/\/$/,'');cloudKey=document.getElementById('cloudKey').value.trim();
 if(!cloudURL||!cloudKey)return alert('Database URL ar Cloud Key 2 toi dao');
-if(cloudKey.length<10)return alert('Cloud Key ta aro lomba dao, kom se kom 10 ta okkhor');
 if(cloudURL.indexOf('https://')!==0)return alert('URL ta https:// diye suru hote hobe');
 localStorage.setItem('sonaCloudURL',cloudURL);localStorage.setItem('sonaCloudKey',cloudKey);cloudStatus('☁️ Cloud check korchi...');
 try{let r=await fetch(await cloudPath());let res=await r.json();
