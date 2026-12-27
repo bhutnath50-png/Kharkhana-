@@ -72,7 +72,6 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 <h1>🏭 Sona Khata</h1>
 <p style="text-align:center;color:#666;font-size:13px">Karkhana - Dokan Hisab | Sudhu LAAL e</p>
 <p id="cloudMini" style="text-align:center;font-size:12px;color:#1e8449">☁️ Firebase: setup kora nei</p>
-
 <div id="pageHome">
 <div class="card">
 <div class="row">
@@ -87,7 +86,6 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 <div id="shopList"></div>
 </div>
 </div>
-
 <div id="pageTrans" style="display:none">
 <div class="card">
 <h2>📒 Transaction - Dokan List</h2>
@@ -95,7 +93,6 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 <div id="transList"></div>
 </div>
 </div>
-
 <div id="pageDash" style="display:none">
 <div class="card">
 <h2>📊 Dashboard - Sob Dokan er Report</h2>
@@ -132,7 +129,6 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 </details>
 </div>
 </div>
-
 <button class="fab" onclick="openAddShop()">+</button>
 <div class="modal" id="addShopModal">
 <div class="modalBox">
@@ -143,7 +139,6 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 <button class="small" style="width:100%" onclick="closeAddShop()">Cancel</button>
 </div>
 </div>
-
 <div class="bottomNav">
 <button id="navHome" class="sel" onclick="showPage('Home')"><span>🏠</span>Home</button>
 <button id="navTrans" onclick="showPage('Trans')"><span>📒</span>Transaction</button>
@@ -161,11 +156,7 @@ function bn2en(s){return String(s||'').replace(/[০১২৩৪৫৬৭৮৯]
 function todayLocal(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function cloudStatus(t){document.getElementById('cloudStatus').innerText=t;document.getElementById('cloudMini').innerText=t;}
 function shopTime(s){if(s.lastActive)return s.lastActive;let e=s.entries&&s.entries[0];if(e&&entryDate(e))return new Date(entryDate(e)+'T00:00:00').getTime();return 0;}
-function showPage(p){
-['Home','Trans','Dash'].forEach(function(x){
-document.getElementById('page'+x).style.display=(x==p)?'block':'none';
-document.getElementById('nav'+x).classList.toggle('sel',x==p);});
-window.scrollTo(0,0);}
+function showPage(p){['Home','Trans','Dash'].forEach(function(x){document.getElementById('page'+x).style.display=(x==p)?'block':'none';document.getElementById('nav'+x).classList.toggle('sel',x==p);});window.scrollTo(0,0);}
 function openAddShop(){document.getElementById('addShopModal').style.display='flex';}
 function closeAddShop(){document.getElementById('addShopModal').style.display='none';}
 async function cloudPath(){if(!cloudURL||!cloudKey)return '';let buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sonaKhata:'+cloudKey));let hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');return cloudURL+'/sonaKhata/'+hex+'.json';}
@@ -336,7 +327,7 @@ return '<div class="row"><button type="button" class="opt gave sel" id="optGave"
 +'<button type="button" onclick="cPress(\'0\')">0</button><button type="button" onclick="cPress(\'.\')">.</button><button type="button" onclick="cPress(\'%\')">%</button><button type="button" class="op" onclick="cPress(\'+\')">+</button>'
 +'<button type="button" onclick="cBack()">⌫</button><button type="button" class="eq" onclick="cEq()">=</button><button type="button" class="eq" style="grid-column:span 2" onclick="cDone()">✔️ Hoye Geche</button>'
 +'</div></div>'
-+'<div class="row"><input id="note" type="text" autocomplete="off" autocorrect="off" style="flex:2" placeholder="Note - jemon Chain, Chalan 12"><select id="piece">'+pcOpts+'</select></div>'
++'<div class="row"><select id="piece">'+pcOpts+'</select><input id="note" type="text" autocomplete="off" autocorrect="off" style="flex:2" placeholder="Note - jemon Chain, Chalan 12"></div>'
 +(editing?'<div class="row"><button onclick="addEntry()">✏️ Edit Save Koro</button><button class="small" onclick="cancelEdit()">Cancel</button></div>':'<button onclick="addEntry()">Entry Save Koro</button>');}
 function entriesHtml(s,i){let eh='';let list=showAllTrans?s.entries:s.entries.slice(0,2);list.forEach(function(e){let ei=s.entries.indexOf(e);let lbl=e.type=='pelam'?'You Got':e.type=='dilam'?'You Gave':'⚖️ Jhorti';let cls=e.type=='pelam'?'out':e.type=='dilam'?'in':'jhor';let tot=e.laal+(e.jhorti||0);
 eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+esc(e.note||'')+'<br><small>📅 '+esc(bn2en(e.date||''))+' 🕐 '+esc(bn2en(e.time||''))+'</small></span><span style="text-align:right"><b>'+fmt(tot)+' Laal</b>'+(e.jhorti?'<br><small>'+(e.type=='pelam'?'Pelam ':'Dilam ')+fmt(e.laal)+' + Jhorti '+fmt(e.jhorti)+'</small>':'')+'<br><button class="mini edit" onclick="editEntry('+i+','+ei+')">✏️ Edit</button> <button class="mini del" onclick="delEntry('+i+','+ei+')">🗑️ Delete</button></span></div>';});
