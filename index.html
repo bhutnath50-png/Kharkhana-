@@ -224,10 +224,18 @@ async function makePDF(areaId){
 let el=document.getElementById(areaId);if(!el||!el.innerHTML)return null;
 if(typeof html2canvas=='undefined'||!window.jspdf){alert('PDF banate net lagbe, net on kore abar chapo');return null;}
 let canvas=await html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true});
-let img=canvas.toDataURL('image/jpeg',0.95);
-let pdf=new window.jspdf.jsPDF('p','mm','a4');let pw=210,ph=297,iw=pw-16,ih=canvas.height*iw/canvas.width;let left=ih,pos=8;
-pdf.addImage(img,'JPEG',8,pos,iw,ih);left-=ph-16;
-while(left>0){pos=8-(ih-left);pdf.addPage();pdf.addImage(img,'JPEG',8,pos,iw,ih);left-=ph-16;}
+let pdf=new window.jspdf.jsPDF('p','mm','a4');
+let iw=194,pageH=281;
+let slicePx=Math.floor(canvas.width*pageH/iw);
+let y=0,first=true;
+while(y<canvas.height){
+let h=Math.min(slicePx,canvas.height-y);
+let page=document.createElement('canvas');page.width=canvas.width;page.height=h;
+let ctx=page.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,page.width,page.height);
+ctx.drawImage(canvas,0,y,canvas.width,h,0,0,canvas.width,h);
+if(!first)pdf.addPage();
+pdf.addImage(page.toDataURL('image/jpeg',0.95),'JPEG',8,8,iw,h*iw/canvas.width);
+y+=h;first=false;}
 return pdf;}
 async function downloadPDF(areaId,name){let pdf=await makePDF(areaId);if(pdf)pdf.save(name);}
 async function sharePDF(areaId,name){
