@@ -35,7 +35,7 @@ button.del{background:#c0392b}
 .calc button.op{background:#B8860B;color:#fff}.calc button.eq{background:#1e8449;color:#fff}
 #calcDisp{background:#fffbe8;text-align:right;font-size:20px;font-weight:700}
 .shopBal{font-size:18px;font-weight:800}
-.rptBtn{background:#2c3e50}.waBtn{background:#25D366}
+.rptBtn{background:#2c3e50}.waBtn{background:#25D366}.linkBtn{background:#6c3483}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{border-bottom:1px solid #eee;padding:6px 2px;text-align:left}
 th{background:#FFF8E7}
@@ -52,6 +52,8 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 </style>
 </head>
 <body>
+<div id="shareView" style="display:none"></div>
+<div id="mainApp">
 <h1>🏭 Sona Khata</h1>
 <p style="text-align:center;color:#666;font-size:13px">Karkhana - Dokan Hisab | Sudhu LAAL e</p>
 <p id="cloudMini" style="text-align:center;font-size:12px;color:#1e8449">☁️ Firebase: setup kora nei</p>
@@ -111,9 +113,10 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
 </details>
 </div>
+</div>
 <script>
 let data=JSON.parse(localStorage.getItem('sonaKhata')||'{"shops":[]}');
-let current=null,calcVal='',calcTarget='laal',lastReport='',lastAllReport='',editing=null,showAllTrans=false;
+let current=null,calcVal='',calcTarget='laal',editing=null,showAllTrans=false;
 let cloudURL=(localStorage.getItem('sonaCloudURL')||'').replace(/\/$/,'');
 let cloudKey=localStorage.getItem('sonaCloudKey')||'';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -146,7 +149,43 @@ if(!manual&&res.updated&&res.updated<=localTime){cloudStatus('☁️ Cloud e not
 if(manual&&!confirm('Cloud er data diye ekhon kar data bodle jabe. Pakka?'))return;
 data=res.data;current=null;editing=null;localStorage.setItem('sonaKhataTime',res.updated||Date.now());localStorage.setItem('sonaKhata',JSON.stringify(data));render();cloudStatus('☁️ Cloud theke data chole eseche ✅');if(manual)alert('Cloud theke sob data chole eseche ✅');
 }catch(e){cloudStatus('⚠️ Cloud theke ana gelo na');}}
-function save(){localStorage.setItem('sonaKhata',JSON.stringify(data));localStorage.setItem('sonaKhataTime',Date.now());render();cloudSave(false);}
+function sharePayload(s){let o={};o.name=s.name;o.phone=s.phone||'';o.entries=s.entries;o.updated=Date.now();return o;}
+async function pushShare(s){if(!cloudURL||!s.shareId)return false;try{let r=await fetch(cloudURL+'/sonaKhataShare/'+s.shareId+'.json',{method:'PUT',body:JSON.stringify(sharePayload(s))});return r.ok;}catch(e){return false;}}
+function updateShares(){data.shops.forEach(function(s){if(s.shareId)pushShare(s);});}
+async function makeShareLink(){
+let s=data.shops[current];if(!s)return;
+if(!cloudURL)return alert('Age Cloud Setting Save koro, link er jonno cloud lagbe');
+if(!s.shareId){let a=new Uint8Array(16);crypto.getRandomValues(a);s.shareId=[...a].map(b=>b.toString(16).padStart(2,'0')).join('');}
+localStorage.setItem('sonaKhata',JSON.stringify(data));cloudSave(false);
+let ok=await pushShare(s);if(!ok)return alert('Link banano gelo na, net check kore abar chapo');
+let link=location.origin+location.pathname+'?share='+s.shareId+'&db='+encodeURIComponent(cloudURL);
+let text=s.name+' - Hisab dekhte ei link ta kholo:\n'+link;
+if(navigator.share){try{await navigator.share({title:s.name+' Hisab',text:text});return;}catch(e){if(e&&e.name=='AbortError')return;}}
+try{await navigator.clipboard.writeText(link);alert('Link copy hoye gelo ✅ WhatsApp e paste kore pathiye dao');}
+catch(e){prompt('Ei link ta copy kore pathao',link);}}
+async function loadShareView(){
+let q=new URLSearchParams(location.search);let id=q.get('share'),db=(q.get('db')||'').replace(/\/$/,'');
+if(!id||!db)return false;
+document.getElementById('mainApp').style.display='none';
+let v=document.getElementById('shareView');v.style.display='block';
+v.innerHTML='<div class="card" style="text-align:center">Hisab ana hocche...</div>';
+try{
+if(db.indexOf('https://')!==0)throw 0;
+let r=await fetch(db+'/sonaKhataShare/'+encodeURIComponent(id)+'.json');let s=await r.json();
+if(!s||!s.entries)throw 0;
+let b=balOf(s);let balTxt=b.bal>0?'<span class="green">You Will Give: '+fmt(b.bal)+' Laal</span>':b.bal<0?'<span class="red">You Will Get: '+fmt(-b.bal)+' Laal</span>':'Hisab Clear';
+let rows='';
+s.entries.forEach(function(e){let lbl=e.type=='pelam'?'You Got':e.type=='dilam'?'You Gave':'⚖️ Jhorti';let cls=e.type=='pelam'?'out':e.type=='dilam'?'in':'jhor';let tot=e.laal+(e.jhorti||0);
+rows+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+esc(e.note||'')+'<br><small>📅 '+esc(bn2en(e.date||''))+' 🕐 '+esc(bn2en(e.time||''))+'</small></span><span style="text-align:right"><b>'+fmt(tot)+' Laal</b>'+(e.jhorti?'<br><small>'+(e.type=='pelam'?'Pelam ':'Dilam ')+fmt(e.laal)+' + Jhorti '+fmt(e.jhorti)+'</small>':'')+'</span></div>';});
+v.innerHTML='<h1>🏭 Sona Khata</h1><div class="card"><h2 style="text-align:center;font-size:20px">'+esc(s.name)+'</h2>'
++(s.phone?'<p style="text-align:center;color:#666">Phone: '+esc(s.phone)+'</p>':'')
++'<div class="bal">'+balTxt+'</div>'
++'<p style="text-align:center">⚖️ Total Jhorti: <b style="color:#e67e22">'+fmt(b.jhorti)+' Laal</b></p></div>'
++'<div class="card"><h2>📒 Sob Transaction ('+s.entries.length+' ta)</h2>'+(rows||'Kono entry nei.')+'</div>'
++'<p style="text-align:center;color:#888;font-size:12px">Sudhu dekhar jonno</p>';
+}catch(e){v.innerHTML='<div class="card" style="text-align:center">Hisab ta ana gelo na. Link ta thik ache kina dekho.</div>';}
+return true;}
+function save(){localStorage.setItem('sonaKhata',JSON.stringify(data));localStorage.setItem('sonaKhataTime',Date.now());render();cloudSave(false);updateShares();}
 function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='sona-khata-backup-'+todayLocal()+'.json';a.click();alert('Backup file download hoye gelo ✅');}
 function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=function(){try{let d=JSON.parse(r.result);if(!d.shops)throw 0;if(!confirm('Restore korle backup er data chole asbe. Pakka?'))return;data=d;current=null;editing=null;save();alert('Backup restore hoye gelo ✅');}catch(e){alert('Ei file ta thik backup file na');}};r.readAsText(f);ev.target.value='';}
 function setType(t){document.getElementById('etype').value=t;document.getElementById('optGave').classList.toggle('sel',t=='dilam');document.getElementById('optGot').classList.toggle('sel',t=='pelam');document.getElementById('laal').placeholder=(t=='dilam')?'Koto Laal Dilam?':'Koto Laal Pelam?';document.getElementById('jhortiWrap').innerText=(t=='dilam')?'Jhorti dile Total Jhorti barbe':'Jhorti dile Total Jhorti kombe, You Will Give barbe';}
@@ -252,13 +291,15 @@ let order=data.shops.map(function(s,i){return i;});order.sort(function(a,b){retu
 order.forEach(function(i){let s=data.shops[i];let b=balOf(s);if(b.bal>0)td+=b.bal;else tp+=(-b.bal);tj+=b.jhorti;
 if(q&&s.name.toLowerCase().indexOf(q)==-1)return;let last=s.entries[0];
 html+='<div class="entry shop" id="shopRow'+i+'" onclick="openShop('+i+')"><span><b>'+esc(s.name)+'</b><br><small>'+(last?'📅 '+esc(bn2en(last.date||''))+' 🕐 '+esc(bn2en(last.time||'')):'Kono entry nei')+'</small></span><span style="text-align:right">'+balNum(b.bal)+'</span></div>';
-if(current===i){html+='<div style="border:1px solid #eee;border-radius:10px;padding:10px;margin:2px 0 12px;background:#fffdf5"><h2>'+(editing?'✏️ Entry Edit Koro':'🧾 Notun Entry')+'</h2>'+entryFormHtml()+'<hr style="border:none;border-top:1px dashed #ddd;margin:10px 0"><h2>📒 Transaction Gulo</h2>'+entriesHtml(s,i)+'<div class="row"><button class="rptBtn" onclick="openReport()">📊 Report</button><button class="small del" onclick="deleteShop()">Ei Dokan Delete</button></div>'+reportBoxHtml()+'</div>';}});
+if(current===i){html+='<div style="border:1px solid #eee;border-radius:10px;padding:10px;margin:2px 0 12px;background:#fffdf5"><h2>'+(editing?'✏️ Entry Edit Koro':'🧾 Notun Entry')+'</h2>'+entryFormHtml()+'<hr style="border:none;border-top:1px dashed #ddd;margin:10px 0"><h2>📒 Transaction Gulo</h2>'+entriesHtml(s,i)+'<button class="linkBtn" onclick="makeShareLink()">🔗 Ei Dokan er Link Banao</button><div class="row"><button class="rptBtn" onclick="openReport()">📊 Report</button><button class="small del" onclick="deleteShop()">Ei Dokan Delete</button></div>'+reportBoxHtml()+'</div>';}});
 document.getElementById('shopList').innerHTML=html||'Kono dokan nei. Upor theke add koro.';
 document.getElementById('tDebo').innerText=fmt(td)+' Laal';document.getElementById('tPabo').innerText=fmt(tp)+' Laal';document.getElementById('tJhorti').innerText=fmt(tj)+' Laal';}
 (function(){let today=todayLocal();document.getElementById('allFrom').value=today.slice(0,8)+'01';document.getElementById('allTo').value=today;})();
 document.getElementById('cloudURL').value=cloudURL;document.getElementById('cloudKey').value=cloudKey;
+loadShareView().then(function(isShare){
+if(isShare)return;
 if(cloudURL&&cloudKey){cloudStatus('☁️ Cloud connect kora ache');loadFromCloud(false);}
-render();
+render();});
 </script>
 </body>
 </html>
