@@ -8,6 +8,8 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#B8860B">
 <meta name="mobile-web-app-capable" content="yes">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}
 body{background:#FFF8E7;padding:14px;max-width:480px;margin:auto}
@@ -44,6 +46,7 @@ th{background:#FFF8E7}
 .rptBox small{color:#666;font-size:11px}.rptBox b{font-size:14px;display:block;margin-top:2px}
 .rptBox small.sub{font-size:10px;color:#999}
 .rptBox.jh{border-color:#e67e22;background:#fef5e7}
+#reportArea,#allReportArea{background:#fff;padding:14px;border-radius:8px}
 details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 @media print{body *{visibility:hidden}#reportArea,#reportArea *,#allReportArea,#allReportArea *{visibility:visible}#reportArea,#allReportArea{position:absolute;left:0;top:0;width:100%;display:block!important}}
 </style>
@@ -69,8 +72,8 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 <button class="rptBtn" onclick="makeAllReport()">Sob Dokan er Report Banau</button>
 <div id="allReportArea" style="display:none"></div>
 <div class="row" id="allReportBtns" style="display:none">
-<button onclick="window.print()">🖨️ PDF Download</button>
-<button class="waBtn" onclick="shareAllWA()">📲 WhatsApp e Pathao</button>
+<button onclick="downloadPDF('allReportArea','sob-dokan-statement.pdf')">🖨️ PDF Download</button>
+<button class="waBtn" onclick="sharePDF('allReportArea','sob-dokan-statement.pdf')">📲 WhatsApp e PDF Pathao</button>
 </div>
 </div>
 </div>
@@ -178,6 +181,21 @@ function delEntry(si,ei){if(!confirm('Ei entry ta muche debo?'))return;data.shop
 function editEntry(si,ei){editing={si:si,ei:ei};current=si;render();let e=data.shops[si].entries[ei];setType(e.type=='pelam'?'pelam':'dilam');document.getElementById('laal').value=e.laal;document.getElementById('jhortiIn').value=e.jhorti||'';document.getElementById('note').value=e.note||'';document.getElementById('piece').value=e.piece||1;let r=document.getElementById('shopRow'+si);if(r)r.scrollIntoView();}
 function openReport(){let rb=document.getElementById('reportBox');rb.style.display=(rb.style.display=='none')?'block':'none';let today=todayLocal(),first=today.slice(0,8)+'01';if(!document.getElementById('fromDate').value)document.getElementById('fromDate').value=first;if(!document.getElementById('toDate').value)document.getElementById('toDate').value=today;}
 function reportHead(title,sub,f,t){return '<div class="rptHead"><h2>'+esc(title)+'</h2>'+(sub?'<p>'+esc(sub)+'</p>':'')+'<p>('+fmtDate(f)+' - '+fmtDate(t)+')</p></div>';}
+async function makePDF(areaId){
+let el=document.getElementById(areaId);if(!el||!el.innerHTML)return null;
+if(typeof html2canvas=='undefined'||!window.jspdf){alert('PDF banate net lagbe, net on kore abar chapo');return null;}
+let canvas=await html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true});
+let img=canvas.toDataURL('image/jpeg',0.95);
+let pdf=new window.jspdf.jsPDF('p','mm','a4');let pw=210,ph=297,iw=pw-16,ih=canvas.height*iw/canvas.width;let left=ih,pos=8;
+pdf.addImage(img,'JPEG',8,pos,iw,ih);left-=ph-16;
+while(left>0){pos=8-(ih-left);pdf.addPage();pdf.addImage(img,'JPEG',8,pos,iw,ih);left-=ph-16;}
+return pdf;}
+async function downloadPDF(areaId,name){let pdf=await makePDF(areaId);if(pdf)pdf.save(name);}
+async function sharePDF(areaId,name){
+let pdf=await makePDF(areaId);if(!pdf)return;
+let blob=pdf.output('blob');let file=new File([blob],name,{type:'application/pdf'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Sona Khata Statement'});return;}catch(e){if(e&&e.name=='AbortError')return;}}
+pdf.save(name);alert('PDF download hoye gelo. WhatsApp e giye ei PDF file ta pathiye dao.');}
 function makeReport(){
 let s=data.shops[current];let f=document.getElementById('fromDate').value,t=document.getElementById('toDate').value;if(!f||!t)return alert('2 to datei dao');
 let opening=0;s.entries.forEach(function(e){if(entryDate(e)<f)opening+=entryBal(e);});
@@ -185,7 +203,7 @@ let list=s.entries.filter(function(e){let d=entryDate(e);return d>=f&&d<=t;}).re
 let debit=0,credit=0,jh=0,pc=0,run=opening,rows='';
 list.forEach(function(e){let tot=e.laal+(e.jhorti||0),dr='',cr='';if(e.type=='pelam'){cr=fmt(tot);credit+=tot;jh-=(e.jhorti||0);}else{dr=fmt(tot);debit+=tot;jh+=(e.jhorti||0);}if(e.type=='jhorti')jh+=e.laal;if(e.type=='dilam')pc+=(e.piece||0);run+=entryBal(e);
 rows+='<tr><td>'+fmtDate(entryDate(e))+'</td><td>'+esc(e.note||'')+(e.jhorti?'<br><small>'+(e.type=='pelam'?'Pelam ':'Dilam ')+fmt(e.laal)+' + Jhorti '+fmt(e.jhorti)+'</small>':'')+'</td><td style="text-align:right">'+(e.piece||'')+'</td><td style="text-align:right;color:#c0392b">'+dr+'</td><td style="text-align:right;color:#1e8449">'+cr+'</td><td style="text-align:right">'+crdr(run)+'</td></tr>';});
-let net=opening+credit-debit;let netTxt=net>0?'You Will Give: '+fmt(net)+' Laal (Cr)':net<0?'You Will Get: '+fmt(-net)+' Laal (Dr)':'Hisab Clear';
+let net=opening+credit-debit;
 let now=new Date();let gen=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+' | '+now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'2-digit'});
 document.getElementById('reportArea').innerHTML=reportHead(s.name+' Statement',s.phone?'Phone Number: '+s.phone:'',f,t)
 +'<div class="rptBoxes"><div class="rptBox"><small>Opening Balance</small><b class="green">'+crdr(opening)+'</b><small class="sub">(on '+fmtDate(f)+')</small></div><div class="rptBox"><small>Total Debit(-)</small><b>'+fmt(debit)+'</b></div><div class="rptBox"><small>Total Credit(+)</small><b>'+fmt(credit)+'</b></div><div class="rptBox"><small>Net Balance</small><b class="green">'+crdr(net)+'</b></div><div class="rptBox jh"><small>Total Jhorti ⚖️</small><b>'+fmt(jh)+'</b><small class="sub">Ei period e</small></div><div class="rptBox"><small>Total Piece ⛓️</small><b>'+pc+' Piece</b><small class="sub">Ei period e</small></div></div>'
@@ -194,24 +212,20 @@ document.getElementById('reportArea').innerHTML=reportHead(s.name+' Statement',s
 +(rows||'<tr><td colspan="6">Ei date e kono entry nei</td></tr>')
 +'<tr><td colspan="2"><b>Grand Total</b></td><td style="text-align:right"><b>'+pc+'</b></td><td style="text-align:right"><b>'+fmt(debit)+'</b></td><td style="text-align:right"><b>'+fmt(credit)+'</b></td><td style="text-align:right"><b>'+crdr(net)+'</b></td></tr></table>'
 +'<p style="font-size:12px;color:#888;margin-top:8px">Report Generated: '+gen+'</p>';
-document.getElementById('reportArea').style.display='block';document.getElementById('reportBtns').style.display='flex';
-lastReport='🏭 Sona Khata - '+s.name+' Statement\nPeriod: '+fmtDate(f)+' - '+fmtDate(t)+'\nOpening Balance: '+fmt(opening)+' Laal\nTotal Debit: '+fmt(debit)+' Laal\nTotal Credit: '+fmt(credit)+' Laal\nTotal Jhorti: '+fmt(jh)+' Laal\nTotal Piece: '+pc+' Piece\nNet Balance: '+netTxt;}
-function shareWA(){if(!lastReport)return alert('Age Report Banau');window.open('https://wa.me/?text='+encodeURIComponent(lastReport),'_blank');}
+document.getElementById('reportArea').style.display='block';document.getElementById('reportBtns').style.display='flex';}
 function makeAllReport(){
 let f=document.getElementById('allFrom').value,t=document.getElementById('allTo').value;if(!f||!t)return alert('2 to datei dao');
 let opening=0,debit=0,credit=0,jh=0,pc=0,rows='';
 data.shops.forEach(function(s){let op=0,d=0,c=0,j=0,p=0;s.entries.forEach(function(e){let dt=entryDate(e);if(dt<f)op+=entryBal(e);if(dt>=f&&dt<=t){if(e.type=='pelam'){c+=e.laal+(e.jhorti||0);j-=(e.jhorti||0);}else{d+=e.laal+(e.jhorti||0);j+=(e.jhorti||0);}if(e.type=='jhorti')j+=e.laal;if(e.type=='dilam')p+=(e.piece||0);}});
 opening+=op;debit+=d;credit+=c;jh+=j;pc+=p;
 if(d||c||j||p)rows+='<tr><td><b>'+esc(s.name)+'</b></td><td style="text-align:right">'+fmt(d)+'</td><td style="text-align:right">'+fmt(c)+'</td><td style="text-align:right">'+fmt(j)+'</td><td style="text-align:right">'+p+'</td><td style="text-align:right">'+crdr(op+c-d)+'</td></tr>';});
-let net=opening+credit-debit;let netTxt=net>0?'You Will Give: '+fmt(net)+' Laal (Cr)':net<0?'You Will Get: '+fmt(-net)+' Laal (Dr)':'Hisab Clear';
+let net=opening+credit-debit;
 document.getElementById('allReportArea').innerHTML=reportHead('🏭 Sob Dokan - Total Statement','',f,t)
 +'<div class="rptBoxes"><div class="rptBox"><small>Opening Balance</small><b class="green">'+crdr(opening)+'</b></div><div class="rptBox"><small>Total Debit(-)</small><b>'+fmt(debit)+'</b></div><div class="rptBox"><small>Total Credit(+)</small><b>'+fmt(credit)+'</b></div><div class="rptBox"><small>Net Balance</small><b class="green">'+crdr(net)+'</b></div><div class="rptBox jh"><small>Total Jhorti ⚖️</small><b>'+fmt(jh)+'</b></div><div class="rptBox"><small>Total Piece ⛓️</small><b>'+pc+' Piece</b></div></div>'
 +'<table><tr><th>Dokan</th><th style="text-align:right">Debit(-)</th><th style="text-align:right">Credit(+)</th><th style="text-align:right">Jhorti</th><th style="text-align:right">Piece</th><th style="text-align:right">Balance</th></tr>'
 +(rows||'<tr><td colspan="6">Ei date e kono entry nei</td></tr>')
 +'<tr><td><b>Grand Total</b></td><td style="text-align:right"><b>'+fmt(debit)+'</b></td><td style="text-align:right"><b>'+fmt(credit)+'</b></td><td style="text-align:right"><b>'+fmt(jh)+'</b></td><td style="text-align:right"><b>'+pc+'</b></td><td style="text-align:right"><b>'+crdr(net)+'</b></td></tr></table>';
-document.getElementById('allReportArea').style.display='block';document.getElementById('allReportBtns').style.display='flex';
-lastAllReport='🏭 Sona Khata - Sob Dokan Total Report\nPeriod: '+fmtDate(f)+' - '+fmtDate(t)+'\nOpening Balance: '+fmt(opening)+' Laal\nTotal Debit: '+fmt(debit)+' Laal\nTotal Credit: '+fmt(credit)+' Laal\nTotal Jhorti: '+fmt(jh)+' Laal\nTotal Piece: '+pc+' Piece\nNet Balance: '+netTxt;}
-function shareAllWA(){if(!lastAllReport)return alert('Age Report Banau');window.open('https://wa.me/?text='+encodeURIComponent(lastAllReport),'_blank');}
+document.getElementById('allReportArea').style.display='block';document.getElementById('allReportBtns').style.display='flex';}
 function entryFormHtml(){
 let pcOpts='';for(let n=1;n<=25;n++)pcOpts+='<option value="'+n+'">'+n+' Piece</option>';
 return '<div class="row"><button type="button" class="opt gave sel" id="optGave" onclick="setType(\'dilam\')">You Gave</button><button type="button" class="opt got" id="optGot" onclick="setType(\'pelam\')">You Got</button></div>'
@@ -231,7 +245,7 @@ function entriesHtml(s,i){let eh='';let list=showAllTrans?s.entries:s.entries.sl
 eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+esc(e.note||'')+'<br><small>📅 '+esc(bn2en(e.date||''))+' 🕐 '+esc(bn2en(e.time||''))+'</small></span><span style="text-align:right"><b>'+fmt(tot)+' Laal</b>'+(e.jhorti?'<br><small>'+(e.type=='pelam'?'Pelam ':'Dilam ')+fmt(e.laal)+' + Jhorti '+fmt(e.jhorti)+'</small>':'')+'<br><button class="mini edit" onclick="editEntry('+i+','+ei+')">✏️ Edit</button> <button class="mini del" onclick="delEntry('+i+','+ei+')">🗑️ Delete</button></span></div>';});
 if(s.entries.length>2)eh+='<button class="rptBtn" onclick="toggleTrans()">'+(showAllTrans?'⬆️ Kom Dekhao':'📒 Sob Transaction ('+s.entries.length+' ta)')+'</button>';
 return eh||'Kono entry nei.';}
-function reportBoxHtml(){return '<div id="reportBox" style="display:none"><h2>📊 Report - Date Select Koro</h2><div class="row"><div><small>Kon Date Theke</small><input type="date" id="fromDate"></div><div><small>Kon Date Obdhi</small><input type="date" id="toDate"></div></div><button onclick="makeReport()">Report Banau</button><div id="reportArea" style="display:none"></div><div class="row" id="reportBtns" style="display:none"><button onclick="window.print()">🖨️ PDF Download</button><button class="waBtn" onclick="shareWA()">📲 WhatsApp e Pathao</button></div></div>';}
+function reportBoxHtml(){return '<div id="reportBox" style="display:none"><h2>📊 Report - Date Select Koro</h2><div class="row"><div><small>Kon Date Theke</small><input type="date" id="fromDate"></div><div><small>Kon Date Obdhi</small><input type="date" id="toDate"></div></div><button onclick="makeReport()">Report Banau</button><div id="reportArea" style="display:none"></div><div class="row" id="reportBtns" style="display:none"><button onclick="downloadPDF(\'reportArea\',\'statement.pdf\')">🖨️ PDF Download</button><button class="waBtn" onclick="sharePDF(\'reportArea\',\'statement.pdf\')">📲 WhatsApp e PDF Pathao</button></div></div>';}
 function render(){
 let q=(document.getElementById('shopSearch').value||'').toLowerCase();let td=0,tp=0,tj=0,html='';
 let order=data.shops.map(function(s,i){return i;});order.sort(function(a,b){return shopTime(data.shops[b])-shopTime(data.shops[a]);});
