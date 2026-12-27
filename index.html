@@ -110,7 +110,7 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 </div>
 <script>
 let data=JSON.parse(localStorage.getItem('sonaKhata')||'{"shops":[]}');
-let current=null, calcVal='', calcTarget='laal', lastReport='', lastAllReport='', editing=null;
+let current=null, calcVal='', calcTarget='laal', lastReport='', lastAllReport='', editing=null, showAllTrans=false;
 let cloudURL=(localStorage.getItem('sonaCloudURL')||'').replace(/\/$/,'');
 let cloudKey=localStorage.getItem('sonaCloudKey')||'';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -146,7 +146,8 @@ function save(){localStorage.setItem('sonaKhata',JSON.stringify(data));localStor
 function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='sona-khata-backup-'+todayLocal()+'.json';a.click();alert('Backup file download hoye gelo ✅');}
 function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=function(){try{let d=JSON.parse(r.result);if(!d.shops)throw 0;if(!confirm('Restore korle backup er data chole asbe. Pakka?'))return;data=d;current=null;editing=null;save();alert('Backup restore hoye gelo ✅');}catch(e){alert('Ei file ta thik backup file na');}};r.readAsText(f);ev.target.value='';}
 function setType(t){document.getElementById('etype').value=t;document.getElementById('optGave').classList.toggle('sel',t=='dilam');document.getElementById('optGot').classList.toggle('sel',t=='pelam');document.getElementById('jhortiWrap').style.display=(t=='dilam')?'block':'none';document.getElementById('jhortiIn').style.display=(t=='dilam')?'block':'none';}
-function openShop(i){current=(current===i)?null:i;editing=null;render();if(current!==null){let r=document.getElementById('shopRow'+current);if(r)r.scrollIntoView();}}
+function openShop(i){current=(current===i)?null:i;editing=null;showAllTrans=false;render();if(current!==null){let r=document.getElementById('shopRow'+current);if(r)r.scrollIntoView();}}
+function toggleTrans(){showAllTrans=!showAllTrans;render();}
 function toggleAddShop(){let b=document.getElementById('addShopBox');b.style.display=(b.style.display=='none')?'block':'none';}
 function toggleAllReport(){let b=document.getElementById('allReportBox');b.style.display=(b.style.display=='none')?'block':'none';}
 function openCalc(id){calcTarget=id;document.getElementById('calcBox').style.display='block';calcVal=document.getElementById(id).value||'';document.getElementById('calcDisp').value=calcVal;document.getElementById('calcBox').scrollIntoView({block:'nearest'});}
@@ -225,8 +226,10 @@ return '<div class="row"><button type="button" class="opt gave sel" id="optGave"
 +'</div></div>'
 +'<div class="row"><input id="note" type="text" autocomplete="off" autocorrect="off" style="flex:2" placeholder="Note - jemon Chain, Chalan 12"><select id="piece">'+pcOpts+'</select></div>'
 +(editing?'<div class="row"><button onclick="addEntry()">✏️ Edit Save Koro</button><button class="small" onclick="cancelEdit()">Cancel</button></div>':'<button onclick="addEntry()">Entry Save Koro</button>');}
-function entriesHtml(s,i){let eh='';s.entries.forEach(function(e,ei){let lbl=e.type=='pelam'?'You Got':e.type=='dilam'?'You Gave':'⚖️ Jhorti';let cls=e.type=='pelam'?'out':e.type=='dilam'?'in':'jhor';let tot=e.laal+(e.jhorti||0);
-eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+esc(e.note||'')+'<br><small>📅 '+esc(bn2en(e.date||''))+' 🕐 '+esc(bn2en(e.time||''))+'</small></span><span style="text-align:right"><b>'+fmt(tot)+' Laal</b>'+(e.jhorti?'<br><small>Dilam '+fmt(e.laal)+' + Jhorti '+fmt(e.jhorti)+'</small>':'')+'<br><button class="mini edit" onclick="editEntry('+i+','+ei+')">✏️ Edit</button> <button class="mini del" onclick="delEntry('+i+','+ei+')">🗑️ Delete</button></span></div>';});return eh||'Kono entry nei.';}
+function entriesHtml(s,i){let eh='';let list=showAllTrans?s.entries:s.entries.slice(0,2);list.forEach(function(e){let ei=s.entries.indexOf(e);let lbl=e.type=='pelam'?'You Got':e.type=='dilam'?'You Gave':'⚖️ Jhorti';let cls=e.type=='pelam'?'out':e.type=='dilam'?'in':'jhor';let tot=e.laal+(e.jhorti||0);
+eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+esc(e.note||'')+'<br><small>📅 '+esc(bn2en(e.date||''))+' 🕐 '+esc(bn2en(e.time||''))+'</small></span><span style="text-align:right"><b>'+fmt(tot)+' Laal</b>'+(e.jhorti?'<br><small>Dilam '+fmt(e.laal)+' + Jhorti '+fmt(e.jhorti)+'</small>':'')+'<br><button class="mini edit" onclick="editEntry('+i+','+ei+')">✏️ Edit</button> <button class="mini del" onclick="delEntry('+i+','+ei+')">🗑️ Delete</button></span></div>';});
+if(s.entries.length>2)eh+='<button class="rptBtn" onclick="toggleTrans()">'+(showAllTrans?'⬆️ Kom Dekhao':'📒 Sob Transaction ('+s.entries.length+' ta)')+'</button>';
+return eh||'Kono entry nei.';}
 function reportBoxHtml(){return '<div id="reportBox" style="display:none"><h2>📊 Report - Date Select Koro</h2><div class="row"><div><small>Kon Date Theke</small><input type="date" id="fromDate"></div><div><small>Kon Date Obdhi</small><input type="date" id="toDate"></div></div><button onclick="makeReport()">Report Banau</button><div id="reportArea" style="display:none"></div><div class="row" id="reportBtns" style="display:none"><button onclick="window.print()">🖨️ PDF Download</button><button class="waBtn" onclick="shareWA()">📲 WhatsApp e Pathao</button></div></div>';}
 function render(){
 let q=(document.getElementById('shopSearch').value||'').toLowerCase();let td=0,tp=0,tj=0,html='';
