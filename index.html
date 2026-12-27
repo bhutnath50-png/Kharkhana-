@@ -77,22 +77,22 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 <div class="card">
 <button style="background:#2c3e50" onclick="toggleAddShop()">➕ Notun Dokan</button>
 <div id="addShopBox" style="display:none">
-<input id="shopName" placeholder="Dokan er naam - jemon Sathi Jewellers">
-<input id="shopPhone" type="tel" placeholder="Dokan er Phone Number (optional)">
+<input id="shopName" autocomplete="off" placeholder="Dokan er naam - jemon Sathi Jewellers">
+<input id="shopPhone" type="tel" autocomplete="off" placeholder="Dokan er Phone Number (optional)">
 <button onclick="addShop()">Dokan Add Koro</button>
 </div>
 </div>
 <div class="card">
 <h2>🏪 Dokan List</h2>
-<input id="shopSearch" placeholder="🔍 Dokan khujo - naam likho" oninput="render()">
+<input id="shopSearch" autocomplete="off" placeholder="🔍 Dokan khujo - naam likho" oninput="render()">
 <div id="shopList"></div>
 </div>
 <div class="card" style="padding:10px 14px">
 <details>
 <summary>☁️ Cloud Save - Firebase + 💾 Backup <span style="font-weight:400;color:#666;font-size:12px">- chap diye kholo</span></summary>
 <p class="grey" style="font-size:13px">Cloud Key ta lomba ar gopon rekho. Key jane mane data jane.</p>
-<input id="cloudURL" placeholder="Firebase Database URL">
-<input id="cloudKey" type="password" placeholder="Cloud Key - lomba secret code">
+<input id="cloudURL" autocomplete="off" placeholder="Firebase Database URL">
+<input id="cloudKey" type="password" autocomplete="off" placeholder="Cloud Key - lomba secret code">
 <div class="row">
 <button onclick="saveCloudSettings()">☁️ Cloud Setting Save</button>
 <button class="rptBtn" onclick="cloudSave(true)">☁️ Ekhoni Cloud e Save</button>
@@ -132,7 +132,7 @@ else if(!res&&localIsEmpty()){cloudStatus('⚠️ Cloud e data pelam na - passwo
 else{cloudStatus('☁️ Cloud connect hoye gelo ✅');cloudSave(true);}
 }catch(e){cloudStatus('⚠️ Cloud connect holo na - net / URL check koro');}}
 async function cloudSave(manual){let p=await cloudPath();if(!p)return;let stamp=Date.now();localStorage.setItem('sonaKhataTime',stamp);cloudStatus('☁️ Cloud e save hocche...');
-try{let r=await fetch(p,{method:'PUT',body:JSON.stringify({data:data,updated:stamp})});if(!r.ok)throw 0;cloudStatus('☁️ Cloud e save hoye gelo ✅ '+new Date(stamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}));if(manual)alert('Cloud e save hoye gelo ✅');}
+try{let r=await fetch(p,{method:'PUT',body:JSON.stringify({data:data,[STRIPPED] 0;cloudStatus('☁️ Cloud e save hoye gelo ✅ '+new Date(stamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}));if(manual)alert('Cloud e save hoye gelo ✅');}
 catch(e){cloudStatus('⚠️ Cloud e save holo na - net / URL check koro');}}
 async function loadFromCloud(manual){let p=await cloudPath();if(!p){if(manual)alert('Age Cloud Setting Save koro');return;}cloudStatus('☁️ Cloud theke data ana hocche...');
 try{let r=await fetch(p);let res=await r.json();
@@ -166,14 +166,14 @@ function addShop(){let n=document.getElementById('shopName').value.trim();if(!n)
 function addEntry(){
 let si=current;let l=parseFloat(document.getElementById('laal').value);
 if(si===null||!data.shops[si]||!(l>0))return alert('Laal koto dao');
-let t=document.getElementById('etype').value;let j=(t=='dilam')?(parseFloat(document.getElementById('jhortiIn').value)||0):0;let note=document.getElementById('note').value;let piece=parseInt(document.getElementById('piece').value)||0;
+let t=document.getElementById('etype').value;let j=(t=='dilam')?(parseFloat(document.getElementById('jhortiIn').value)||0):0;let note=document.getElementById('note').value;let piece=(t=='dilam')?(parseInt(document.getElementById('piece').value)||0):0;
 if(editing){let e=data.shops[editing.si].entries[editing.ei];e.type=t;e.laal=l;e.jhorti=j;e.note=note;e.piece=piece;current=editing.si;editing=null;}
-else{let now=new Date();data.shops[si].entries.unshift({type:t,laal:l,jhorti:j,note:note,piece:piece,d:todayLocal(),date:now.toLocaleDateString('en-IN'),time:now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});current=si;}
+else{let now=new Date();data.shops[si].entries.unshift({type:t,laal=l,jhorti:j,note:note,piece:piece,d:todayLocal(),date:now.toLocaleDateString('en-IN'),time:now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});current=si;}
 data.shops[current].lastActive=Date.now();save();let r=document.getElementById('shopRow'+current);if(r)r.scrollIntoView();}
 function cancelEdit(){editing=null;render();}
 function deleteShop(){if(!confirm('Ei dokan er sob hisab muche jabe, pakka?'))return;data.shops.splice(current,1);current=null;editing=null;save();}
 function delEntry(si,ei){if(!confirm('Ei entry ta muche debo?'))return;data.shops[si].entries.splice(ei,1);editing=null;save();}
-function editEntry(si,ei){editing={si:si,ei:ei};current=si;render();let e=data.shops[si].entries[ei];setType(e.type=='pelam'?'pelam':'dilam');document.getElementById('laal').value=e.laal;document.getElementById('jhortiIn').value=e.jhorti||'';document.getElementById('note').value=e.note||'';document.getElementById('piece').value=e.piece||'';let r=document.getElementById('shopRow'+si);if(r)r.scrollIntoView();}
+function editEntry(si,ei){editing={si:si,ei:ei};current=si;render();let e=data.shops[si].entries[ei];setType(e.type=='pelam'?'pelam':'dilam');document.getElementById('laal').value=e.laal;document.getElementById('jhortiIn').value=e.jhorti||'';document.getElementById('note').value=e.note||'';document.getElementById('piece').value=e.piece||1;let r=document.getElementById('shopRow'+si);if(r)r.scrollIntoView();}
 function openReport(){let rb=document.getElementById('reportBox');rb.style.display=(rb.style.display=='none')?'block':'none';let today=todayLocal(),first=today.slice(0,8)+'01';if(!document.getElementById('fromDate').value)document.getElementById('fromDate').value=first;if(!document.getElementById('toDate').value)document.getElementById('toDate').value=today;}
 function reportHead(title,sub,f,t){return '<div class="rptHead"><h2>'+esc(title)+'</h2>'+(sub?'<p>'+esc(sub)+'</p>':'')+'<p>('+fmtDate(f)+' - '+fmtDate(t)+')</p></div>';}
 function makeReport(){
@@ -211,6 +211,7 @@ document.getElementById('allReportArea').style.display='block';document.getEleme
 lastAllReport='🏭 Sona Khata - Sob Dokan Total Report\nPeriod: '+fmtDate(f)+' - '+fmtDate(t)+'\nOpening Balance: '+fmt(opening)+' Laal\nTotal Debit: '+fmt(debit)+' Laal\nTotal Credit: '+fmt(credit)+' Laal\nTotal Jhorti: '+fmt(jh)+' Laal\nTotal Piece: '+pc+' Piece\nNet Balance: '+netTxt;}
 function shareAllWA(){if(!lastAllReport)return alert('Age Report Banau');window.open('https://wa.me/?text='+encodeURIComponent(lastAllReport),'_blank');}
 function entryFormHtml(){
+let pcOpts='';for(let n=1;n<=25;n++)pcOpts+='<option value="'+n+'">'+n+' Piece</option>';
 return '<div class="row"><button type="button" class="opt gave sel" id="optGave" onclick="setType(\'dilam\')">You Gave</button><button type="button" class="opt got" id="optGot" onclick="setType(\'pelam\')">You Got</button></div>'
 +'<input type="hidden" id="etype" value="dilam">'
 +'<div class="row"><input id="laal" readonly onclick="openCalc(\'laal\')" placeholder="Koto Laal Dilam?"><input id="jhortiIn" readonly onclick="openCalc(\'jhortiIn\')" placeholder="Jhorti Laal"></div>'
@@ -222,7 +223,7 @@ return '<div class="row"><button type="button" class="opt gave sel" id="optGave"
 +'<button type="button" onclick="cPress(\'0\')">0</button><button type="button" onclick="cPress(\'.\')">.</button><button type="button" onclick="cPress(\'%\')">%</button><button type="button" class="op" onclick="cPress(\'+\')">+</button>'
 +'<button type="button" onclick="cBack()">⌫</button><button type="button" class="eq" onclick="cEq()">=</button><button type="button" class="eq" style="grid-column:span 2" onclick="cDone()">✔️ Hoye Geche</button>'
 +'</div></div>'
-+'<div class="row"><input id="note" style="flex:2" placeholder="Note - jemon Chain, Chalan 12"><input id="piece" type="number" inputmode="numeric" placeholder="Piece"></div>'
++'<div class="row"><input id="note" type="text" autocomplete="off" autocorrect="off" style="flex:2" placeholder="Note - jemon Chain, Chalan 12"><select id="piece">'+pcOpts+'</select></div>'
 +(editing?'<div class="row"><button onclick="addEntry()">✏️ Edit Save Koro</button><button class="small" onclick="cancelEdit()">Cancel</button></div>':'<button onclick="addEntry()">Entry Save Koro</button>');}
 function entriesHtml(s,i){let eh='';s.entries.forEach(function(e,ei){let lbl=e.type=='pelam'?'You Got':e.type=='dilam'?'You Gave':'⚖️ Jhorti';let cls=e.type=='pelam'?'out':e.type=='dilam'?'in':'jhor';let tot=e.laal+(e.jhorti||0);
 eh+='<div class="entry"><span><span class="badge '+cls+'">'+lbl+'</span> '+esc(e.note||'')+'<br><small>📅 '+esc(bn2en(e.date||''))+' 🕐 '+esc(bn2en(e.time||''))+'</small></span><span style="text-align:right"><b>'+fmt(tot)+' Laal</b>'+(e.jhorti?'<br><small>Dilam '+fmt(e.laal)+' + Jhorti '+fmt(e.jhorti)+'</small>':'')+'<br><button class="mini edit" onclick="editEntry('+i+','+ei+')">✏️ Edit</button> <button class="mini del" onclick="delEntry('+i+','+ei+')">🗑️ Delete</button></span></div>';});return eh||'Kono entry nei.';}
