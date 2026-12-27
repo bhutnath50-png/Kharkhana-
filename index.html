@@ -39,6 +39,14 @@ button.del{background:#c0392b}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{border-bottom:1px solid #eee;padding:6px 2px;text-align:left}
 th{background:#FFF8E7}
+#reportArea table,#allReportArea table{table-layout:fixed;font-size:11px}
+#reportArea th,#reportArea td,#allReportArea th,#allReportArea td{padding:5px 1px;word-wrap:break-word;overflow-wrap:break-word}
+#reportArea th:nth-child(1),#reportArea td:nth-child(1){width:13%}
+#reportArea th:nth-child(2),#reportArea td:nth-child(2){width:27%}
+#reportArea th:nth-child(3),#reportArea td:nth-child(3){width:10%}
+#reportArea th:nth-child(4),#reportArea td:nth-child(4){width:16%}
+#reportArea th:nth-child(5),#reportArea td:nth-child(5){width:16%}
+#reportArea th:nth-child(6),#reportArea td:nth-child(6){width:18%}
 .rptHead{text-align:center;margin-bottom:10px}
 .rptHead h2{margin:0;font-size:19px}.rptHead p{font-size:13px;color:#555;margin:2px 0}
 .rptBoxes{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
@@ -46,7 +54,7 @@ th{background:#FFF8E7}
 .rptBox small{color:#666;font-size:11px}.rptBox b{font-size:14px;display:block;margin-top:2px}
 .rptBox small.sub{font-size:10px;color:#999}
 .rptBox.jh{border-color:#e67e22;background:#fef5e7}
-#reportArea,#allReportArea{background:#fff;padding:14px;border-radius:8px}
+#reportArea,#allReportArea{background:#fff;padding:10px;border-radius:8px;overflow:hidden}
 details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 @media print{body *{visibility:hidden}#reportArea,#reportArea *,#allReportArea,#allReportArea *{visibility:visible}#reportArea,#allReportArea{position:absolute;left:0;top:0;width:100%;display:block!important}}
 </style>
@@ -223,19 +231,27 @@ function reportHead(title,sub,f,t){return '<div class="rptHead"><h2>'+esc(title)
 async function makePDF(areaId){
 let el=document.getElementById(areaId);if(!el||!el.innerHTML)return null;
 if(typeof html2canvas=='undefined'||!window.jspdf){alert('PDF banate net lagbe, net on kore abar chapo');return null;}
+let breaks=[];let elTop=el.getBoundingClientRect().top;
+el.querySelectorAll('tr').forEach(function(tr){breaks.push(tr.getBoundingClientRect().bottom-elTop);});
 let canvas=await html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true});
+let ratio=canvas.height/el.scrollHeight;
+breaks=breaks.map(function(b){return Math.round(b*ratio);}).sort(function(a,b){return a-b;});
 let pdf=new window.jspdf.jsPDF('p','mm','a4');
 let iw=194,pageH=281;
 let slicePx=Math.floor(canvas.width*pageH/iw);
 let y=0,first=true;
 while(y<canvas.height){
-let h=Math.min(slicePx,canvas.height-y);
+let end=Math.min(y+slicePx,canvas.height);
+if(end<canvas.height){
+let cand=breaks.filter(function(b){return b>y+200&&b<=end;});
+if(cand.length)end=cand[cand.length-1];}
+let h=end-y;
 let page=document.createElement('canvas');page.width=canvas.width;page.height=h;
 let ctx=page.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,page.width,page.height);
 ctx.drawImage(canvas,0,y,canvas.width,h,0,0,canvas.width,h);
 if(!first)pdf.addPage();
 pdf.addImage(page.toDataURL('image/jpeg',0.95),'JPEG',8,8,iw,h*iw/canvas.width);
-y+=h;first=false;}
+y=end;first=false;}
 return pdf;}
 async function downloadPDF(areaId,name){let pdf=await makePDF(areaId);if(pdf)pdf.save(name);}
 async function sharePDF(areaId,name){
