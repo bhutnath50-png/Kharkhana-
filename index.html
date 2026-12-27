@@ -132,7 +132,8 @@ else if(!res&&localIsEmpty()){cloudStatus('⚠️ Cloud e data pelam na - passwo
 else{cloudStatus('☁️ Cloud connect hoye gelo ✅');cloudSave(true);}
 }catch(e){cloudStatus('⚠️ Cloud connect holo na - net / URL check koro');}}
 async function cloudSave(manual){let p=await cloudPath();if(!p)return;let stamp=Date.now();localStorage.setItem('sonaKhataTime',stamp);cloudStatus('☁️ Cloud e save hocche...');
-try{let r=await fetch(p,{method:'PUT',body:JSON.stringify({data:data,[STRIPPED] 0;cloudStatus('☁️ Cloud e save hoye gelo ✅ '+new Date(stamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}));if(manual)alert('Cloud e save hoye gelo ✅');}
+let payload={data:data};payload.updated=stamp;
+try{let r=await fetch(p,{method:'PUT',body:JSON.stringify(payload)});if(!r.ok)throw 0;cloudStatus('☁️ Cloud e save hoye gelo ✅ '+new Date(stamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}));if(manual)alert('Cloud e save hoye gelo ✅');}
 catch(e){cloudStatus('⚠️ Cloud e save holo na - net / URL check koro');}}
 async function loadFromCloud(manual){let p=await cloudPath();if(!p){if(manual)alert('Age Cloud Setting Save koro');return;}cloudStatus('☁️ Cloud theke data ana hocche...');
 try{let r=await fetch(p);let res=await r.json();
