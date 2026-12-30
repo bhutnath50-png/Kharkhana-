@@ -97,17 +97,18 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 <datalist id="designNames"></datalist>
 </div>
 <div class="row">
+<select id="ordSize"></select>
 <select id="ordPiece"></select>
 <input id="ordLaal" type="number" step="0.01" placeholder="Koto Laal?">
 </div>
 <small>Delivery Date</small>
 <input id="ordDate" type="date">
-<input id="ordNote" autocomplete="off" placeholder="Note - size, chalan no.">
+<input id="ordNote" autocomplete="off" placeholder="Note - chalan no.">
 <button onclick="addOrder()">📋 Order Save Koro</button>
 </div>
 <div class="card">
 <h2>⏳ Order List (<span id="ordCount">0</span> ta baki)</h2>
-<input id="ordSearch" autocomplete="off" placeholder="🔍 Order khujo - dokan / design" oninput="renderOrders()">
+<input id="ordSearch" autocomplete="off" placeholder="🔍 Order khujo - dokan / design / size" oninput="renderOrders()">
 <div id="orderList"></div>
 </div>
 </div>
@@ -287,7 +288,7 @@ let design=document.getElementById('ordDesign').value.trim();
 if(!shop)return alert('Age Home theke dokan add koro, tarpor order dao');
 fixData();
 if(design&&data.designs.indexOf(design)<0)data.designs.push(design);
-data.orders.unshift({shop:shop,item:item,design:design,piece:parseInt(document.getElementById('ordPiece').value)||1,laal:parseFloat(document.getElementById('ordLaal').value)||0,date:document.getElementById('ordDate').value,note:document.getElementById('ordNote').value.trim(),done:false,created:todayLocal()});
+data.orders.unshift({shop:shop,item:item,design:design,size:parseInt(document.getElementById('ordSize').value)||'',piece:parseInt(document.getElementById('ordPiece').value)||1,laal:parseFloat(document.getElementById('ordLaal').value)||0,date:document.getElementById('ordDate').value,note:document.getElementById('ordNote').value.trim(),done:false,created:todayLocal()});
 document.getElementById('ordDesign').value='';document.getElementById('ordLaal').value='';document.getElementById('ordNote').value='';
 save();alert('Order save hoye gelo ✅');}
 function doneOrder(i){data.orders[i].done=!data.orders[i].done;save();}
@@ -300,13 +301,14 @@ let t=document.getElementById('tOrder');if(t)t.innerText=pending+' ta';
 let sel=document.getElementById('ordShop');
 if(sel){let old=sel.value;sel.innerHTML=data.shops.length?data.shops.map(function(s){return '<option value="'+esc(s.name)+'">'+esc(s.name)+'</option>';}).join(''):'<option value="">Age dokan add koro</option>';if(old)sel.value=old;}
 let dl=document.getElementById('designNames');if(dl)dl.innerHTML=data.designs.map(function(d){return '<option value="'+esc(d)+'">';}).join('');
+let sz=document.getElementById('ordSize');if(sz&&!sz.options.length){for(let n=14;n<=25;n++)sz.innerHTML+='<option value="'+n+'">Size '+n+'</option>';}
 let ps=document.getElementById('ordPiece');if(ps&&!ps.options.length){for(let n=1;n<=25;n++)ps.innerHTML+='<option value="'+n+'">'+n+' Piece</option>';}
 let qEl=document.getElementById('ordSearch');let q=qEl?qEl.value.toLowerCase():'';
 let html='';
 data.orders.forEach(function(o,i){
-if(q&&(o.shop+' '+o.item+' '+(o.design||'')).toLowerCase().indexOf(q)<0)return;
+if(q&&(o.shop+' '+o.item+' '+(o.design||'')+' '+(o.size||'')).toLowerCase().indexOf(q)<0)return;
 let late=!o.done&&o.date&&o.date<todayLocal();
-html+='<div class="entry" style="'+(o.done?'opacity:.5':'')+'"><span><b>'+esc(o.shop)+'</b> - '+esc(o.item)+(o.design?' ('+esc(o.design)+')':'')+'<br><small>'+o.piece+' Piece'+(o.laal?' | '+fmt(o.laal)+' Laal':'')+(o.date?' | 📅 Delivery: '+fmtDate(o.date):'')+(late?' <b class="red">⚠️ Date periye geche!</b>':'')+(o.note?'<br>'+esc(o.note):'')+'</small></span><span style="text-align:right"><button class="mini" style="background:'+(o.done?'#888':'#1e8449')+'" onclick="doneOrder('+i+')">'+(o.done?'↩️ Baki':'✔️ Done')+'</button><br><button class="mini del" onclick="delOrder('+i+')">🗑️ Delete</button></span></div>';});
+html+='<div class="entry" style="'+(o.done?'opacity:.5':'')+'"><span><b>'+esc(o.shop)+'</b> - '+esc(o.item)+(o.design?' ('+esc(o.design)+')':'')+'<br><small>'+(o.size?'Size '+o.size+' | ':'')+o.piece+' Piece'+(o.laal?' | '+fmt(o.laal)+' Laal':'')+(o.date?' | 📅 Delivery: '+fmtDate(o.date):'')+(late?' <b class="red">⚠️ Date periye geche!</b>':'')+(o.note?'<br>'+esc(o.note):'')+'</small></span><span style="text-align:right"><button class="mini" style="background:'+(o.done?'#888':'#1e8449')+'" onclick="doneOrder('+i+')">'+(o.done?'↩️ Baki':'✔️ Done')+'</button><br><button class="mini del" onclick="delOrder('+i+')">🗑️ Delete</button></span></div>';});
 let el=document.getElementById('orderList');if(el)el.innerHTML=html||'Kono order nei.';}
 function openReport(){let rb=document.getElementById('reportBox');rb.style.display=(rb.style.display=='none')?'block':'none';let today=todayLocal(),first=today.slice(0,8)+'01';if(!document.getElementById('fromDate').value)document.getElementById('fromDate').value=first;if(!document.getElementById('toDate').value)document.getElementById('toDate').value=today;}
 function reportHead(title,sub,f,t){return '<div class="rptHead"><h2>'+esc(title)+'</h2>'+(sub?'<p>'+esc(sub)+'</p>':'')+'<p>('+fmtDate(f)+' - '+fmtDate(t)+')</p></div>';}
