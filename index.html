@@ -63,6 +63,10 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 .fab{position:fixed;right:18px;bottom:84px;width:58px;height:58px;border-radius:50%;background:#B8860B;color:#fff;font-size:30px;border:none;box-shadow:0 4px 14px #0004;z-index:60;cursor:pointer;padding:0;margin:0}
 .modal{display:none;position:fixed;inset:0;background:#0008;z-index:70;align-items:center;justify-content:center;padding:18px}
 .modalBox{background:#fff;border-radius:14px;padding:16px;width:100%;max-width:400px}
+.designWrap{position:relative;flex:1}
+#designList{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid #ddd;border-radius:8px;box-shadow:0 6px 18px #0003;z-index:80;max-height:220px;overflow-y:auto;margin-top:-4px}
+#designList button{display:block;width:100%;background:#fff;color:#333;text-align:left;font-weight:400;border:none;border-bottom:1px solid #f0f0f0;border-radius:0;margin:0;padding:12px}
+#designList button:active{background:#FFF3D6}
 @media print{body *{visibility:hidden}#reportArea,#reportArea *,#allReportArea,#allReportArea *{visibility:visible}#reportArea,#allReportArea{position:absolute;left:0;top:0;width:100%;display:block!important}}
 </style>
 </head>
@@ -93,8 +97,10 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 <select id="ordShop"></select>
 <div class="row">
 <select id="ordItem"><option value="Chain">Chain</option></select>
-<input id="ordDesign" list="designNames" autocomplete="off" placeholder="Design er naam likho">
-<datalist id="designNames"></datalist>
+<div class="designWrap">
+<input id="ordDesign" autocomplete="off" placeholder="Design er naam likho ▼" onfocus="showDesigns()" oninput="showDesigns()" onblur="setTimeout(hideDesigns,200)">
+<div id="designList"></div>
+</div>
 </div>
 <div class="row">
 <select id="ordPiece"></select>
@@ -189,6 +195,16 @@ function showPage(p){['Home','Order','Trans','Dash'].forEach(function(x){documen
 function openAddShop(){document.getElementById('addShopModal').style.display='flex';}
 function closeAddShop(){document.getElementById('addShopModal').style.display='none';}
 function fixData(){if(!data.orders)data.orders=[];if(!data.designs)data.designs=[];}
+function showDesigns(){
+fixData();
+let q=document.getElementById('ordDesign').value.trim().toLowerCase();
+let list=data.designs.filter(function(d){return !q||d.toLowerCase().indexOf(q)>-1;});
+let box=document.getElementById('designList');
+if(!list.length){box.style.display='none';return;}
+box.innerHTML=list.map(function(d){return '<button type="button" onclick="pickDesign(this.dataset.d)" data-d="'+esc(d)+'">'+esc(d)+'</button>';}).join('');
+box.style.display='block';}
+function hideDesigns(){let b=document.getElementById('designList');if(b)b.style.display='none';}
+function pickDesign(d){document.getElementById('ordDesign').value=d;hideDesigns();}
 async function cloudPath(){if(!cloudURL||!cloudKey)return '';let buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sonaKhata:'+cloudKey));let hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');return cloudURL+'/sonaKhata/'+hex+'.json';}
 function localIsEmpty(){if(!data.shops||!data.shops.length)return true;return !data.shops.some(s=>s.entries&&s.entries.length);}
 async function saveCloudSettings(){
@@ -289,7 +305,7 @@ if(!shop)return alert('Age Home theke dokan add koro, tarpor order dao');
 fixData();
 if(design&&data.designs.indexOf(design)<0)data.designs.push(design);
 data.orders.unshift({shop:shop,item:item,design:design,piece:parseInt(document.getElementById('ordPiece').value)||1,size:parseInt(document.getElementById('ordSize').value)||'',laal:parseFloat(document.getElementById('ordLaal').value)||0,date:document.getElementById('ordDate').value,note:document.getElementById('ordNote').value.trim(),done:false,created:todayLocal()});
-document.getElementById('ordDesign').value='';document.getElementById('ordLaal').value='';document.getElementById('ordNote').value='';
+document.getElementById('ordDesign').value='';document.getElementById('ordLaal').value='';document.getElementById('ordNote').value='';hideDesigns();
 save();alert('Order save hoye gelo ✅');}
 function doneOrder(i){data.orders[i].done=!data.orders[i].done;save();}
 function delOrder(i){if(!confirm('Ei order ta muche debo?'))return;data.orders.splice(i,1);save();}
@@ -300,7 +316,6 @@ let c=document.getElementById('ordCount');if(c)c.innerText=pending;
 let t=document.getElementById('tOrder');if(t)t.innerText=pending+' ta';
 let sel=document.getElementById('ordShop');
 if(sel){let old=sel.value;sel.innerHTML=data.shops.length?data.shops.map(function(s){return '<option value="'+esc(s.name)+'">'+esc(s.name)+'</option>';}).join(''):'<option value="">Age dokan add koro</option>';if(old)sel.value=old;}
-let dl=document.getElementById('designNames');if(dl)dl.innerHTML=data.designs.map(function(d){return '<option value="'+esc(d)+'">';}).join('');
 let ps=document.getElementById('ordPiece');if(ps&&!ps.options.length){for(let n=1;n<=25;n++)ps.innerHTML+='<option value="'+n+'">'+n+' Piece</option>';}
 let sz=document.getElementById('ordSize');if(sz&&!sz.options.length){for(let n=14;n<=25;n++)sz.innerHTML+='<option value="'+n+'">Size '+n+'</option>';}
 let qEl=document.getElementById('ordSearch');let q=qEl?qEl.value.toLowerCase():'';
