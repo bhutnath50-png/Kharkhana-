@@ -90,21 +90,24 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 <div id="pageOrder" style="display:none">
 <div class="card">
 <h2>📋 Notun Order</h2>
-<input id="ordShop" list="shopNames" autocomplete="off" placeholder="Dokan er naam">
-<datalist id="shopNames"></datalist>
-<input id="ordItem" autocomplete="off" placeholder="Ki jinish? Jemon: Chain, Bala, Haar">
+<select id="ordShop"></select>
+<div class="row">
+<select id="ordItem"><option value="Chain">Chain</option></select>
+<input id="ordDesign" list="designNames" autocomplete="off" placeholder="Design er naam likho">
+<datalist id="designNames"></datalist>
+</div>
 <div class="row">
 <select id="ordPiece"></select>
 <input id="ordLaal" type="number" step="0.01" placeholder="Koto Laal?">
 </div>
 <small>Delivery Date</small>
 <input id="ordDate" type="date">
-<input id="ordNote" autocomplete="off" placeholder="Note - design, size, chalan no.">
+<input id="ordNote" autocomplete="off" placeholder="Note - size, chalan no.">
 <button onclick="addOrder()">📋 Order Save Koro</button>
 </div>
 <div class="card">
 <h2>⏳ Order List (<span id="ordCount">0</span> ta baki)</h2>
-<input id="ordSearch" autocomplete="off" placeholder="🔍 Order khujo - dokan / jinish" oninput="renderOrders()">
+<input id="ordSearch" autocomplete="off" placeholder="🔍 Order khujo - dokan / design" oninput="renderOrders()">
 <div id="orderList"></div>
 </div>
 </div>
@@ -171,6 +174,7 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 <script>
 let data=JSON.parse(localStorage.getItem('sonaKhata')||'{"shops":[]}');
 if(!data.orders)data.orders=[];
+if(!data.designs)data.designs=[];
 let current=null,currentTrans=null,calcVal='',calcTarget='laal',editing=null,showAllTrans=false;
 let cloudURL=(localStorage.getItem('sonaCloudURL')||'').replace(/\/$/,'');
 let cloudKey=localStorage.getItem('sonaCloudKey')||'';
@@ -183,6 +187,7 @@ function shopTime(s){if(s.lastActive)return s.lastActive;let e=s.entries&&s.entr
 function showPage(p){['Home','Order','Trans','Dash'].forEach(function(x){document.getElementById('page'+x).style.display=(x==p)?'block':'none';document.getElementById('nav'+x).classList.toggle('sel',x==p);});window.scrollTo(0,0);}
 function openAddShop(){document.getElementById('addShopModal').style.display='flex';}
 function closeAddShop(){document.getElementById('addShopModal').style.display='none';}
+function fixData(){if(!data.orders)data.orders=[];if(!data.designs)data.designs=[];}
 async function cloudPath(){if(!cloudURL||!cloudKey)return '';let buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sonaKhata:'+cloudKey));let hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');return cloudURL+'/sonaKhata/'+hex+'.json';}
 function localIsEmpty(){if(!data.shops||!data.shops.length)return true;return !data.shops.some(s=>s.entries&&s.entries.length);}
 async function saveCloudSettings(){
@@ -191,7 +196,7 @@ if(!cloudURL||!cloudKey)return alert('Database URL ar Cloud Key 2 toi dao');
 if(cloudURL.indexOf('https://')!==0)return alert('URL ta https:// diye suru hote hobe');
 localStorage.setItem('sonaCloudURL',cloudURL);localStorage.setItem('sonaCloudKey',cloudKey);cloudStatus('☁️ Cloud check korchi...');
 try{let r=await fetch(await cloudPath());let res=await r.json();
-if(res&&res.data&&res.data.shops&&localIsEmpty()){data=res.data;if(!data.orders)data.orders=[];localStorage.setItem('sonaKhata',JSON.stringify(data));localStorage.setItem('sonaKhataTime',res.updated||Date.now());current=null;currentTrans=null;editing=null;render();cloudStatus('☁️ Cloud theke purono data fire eseche ✅');alert('Cloud theke tomar purono sob data fire eseche ✅');}
+if(res&&res.data&&res.data.shops&&localIsEmpty()){data=res.data;fixData();localStorage.setItem('sonaKhata',JSON.stringify(data));localStorage.setItem('sonaKhataTime',res.updated||Date.now());current=null;currentTrans=null;editing=null;render();cloudStatus('☁️ Cloud theke purono data fire eseche ✅');alert('Cloud theke tomar purono sob data fire eseche ✅');}
 else if(!res&&localIsEmpty()){cloudStatus('⚠️ Cloud e data pelam na - password thik ache kina dekho');alert('Cloud e kono data pelam na. Password ta thik likhecho kina dekho.');}
 else{cloudStatus('☁️ Cloud connect hoye gelo ✅');cloudSave(true);}
 }catch(e){cloudStatus('⚠️ Cloud connect holo na - net / URL check koro');}}
@@ -205,7 +210,7 @@ if(!res||!res.data||!res.data.shops){cloudStatus('☁️ Cloud e kono data nei')
 let localTime=parseInt(localStorage.getItem('sonaKhataTime')||'0');
 if(!manual&&res.updated&&res.updated<=localTime){cloudStatus('☁️ Cloud e notun kichu nei');return;}
 if(manual&&!confirm('Cloud er data diye ekhon kar data bodle jabe. Pakka?'))return;
-data=res.data;if(!data.orders)data.orders=[];current=null;currentTrans=null;editing=null;localStorage.setItem('sonaKhataTime',res.updated||Date.now());localStorage.setItem('sonaKhata',JSON.stringify(data));render();cloudStatus('☁️ Cloud theke data chole eseche ✅');if(manual)alert('Cloud theke sob data chole eseche ✅');
+data=res.data;fixData();current=null;currentTrans=null;editing=null;localStorage.setItem('sonaKhataTime',res.updated||Date.now());localStorage.setItem('sonaKhata',JSON.stringify(data));render();cloudStatus('☁️ Cloud theke data chole eseche ✅');if(manual)alert('Cloud theke sob data chole eseche ✅');
 }catch(e){cloudStatus('⚠️ Cloud theke ana gelo na');}}
 function sharePayload(s){let o={};o.name=s.name;o.phone=s.phone||'';o.entries=s.entries;o.updated=Date.now();return o;}
 async function pushShare(s){if(!cloudURL||!s.shareId)return false;try{let r=await fetch(cloudURL+'/sonaKhataShare/'+s.shareId+'.json',{method:'PUT',body:JSON.stringify(sharePayload(s))});return r.ok;}catch(e){return false;}}
@@ -245,7 +250,7 @@ v.innerHTML='<h1>🏭 Sona Khata</h1><div class="card"><h2 style="text-align:cen
 return true;}
 function save(){localStorage.setItem('sonaKhata',JSON.stringify(data));localStorage.setItem('sonaKhataTime',Date.now());render();cloudSave(false);updateShares();}
 function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='sona-khata-backup-'+todayLocal()+'.json';a.click();alert('Backup file download hoye gelo ✅');}
-function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=function(){try{let d=JSON.parse(r.result);if(!d.shops)throw 0;if(!confirm('Restore korle backup er data chole asbe. Pakka?'))return;data=d;if(!data.orders)data.orders=[];current=null;currentTrans=null;editing=null;save();alert('Backup restore hoye gelo ✅');}catch(e){alert('Ei file ta thik backup file na');}};r.readAsText(f);ev.target.value='';}
+function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=function(){try{let d=JSON.parse(r.result);if(!d.shops)throw 0;if(!confirm('Restore korle backup er data chole asbe. Pakka?'))return;data=d;fixData();current=null;currentTrans=null;editing=null;save();alert('Backup restore hoye gelo ✅');}catch(e){alert('Ei file ta thik backup file na');}};r.readAsText(f);ev.target.value='';}
 function setType(t){document.getElementById('etype').value=t;document.getElementById('optGave').classList.toggle('sel',t=='dilam');document.getElementById('optGot').classList.toggle('sel',t=='pelam');document.getElementById('laal').placeholder=(t=='dilam')?'Koto Laal Dilam?':'Koto Laal Pelam?';document.getElementById('jhortiWrap').innerText=(t=='dilam')?'Jhorti dile Total Jhorti barbe':'Jhorti dile Total Jhorti kombe, You Will Give barbe';}
 function openShop(i){current=(current===i)?null:i;editing=null;render();if(current!==null){let r=document.getElementById('shopRow'+current);if(r)r.scrollIntoView();}}
 function openTrans(i){currentTrans=(currentTrans===i)?null:i;editing=null;showAllTrans=false;render();if(currentTrans!==null){let r=document.getElementById('transRow'+currentTrans);if(r)r.scrollIntoView();}}
@@ -276,27 +281,32 @@ function deleteShop(){if(!confirm('Ei dokan er sob hisab muche jabe, pakka?'))re
 function delEntry(si,ei){if(!confirm('Ei entry ta muche debo?'))return;data.shops[si].entries.splice(ei,1);editing=null;save();}
 function editEntry(si,ei){editing={si:si,ei:ei};currentTrans=si;render();let e=data.shops[si].entries[ei];setType(e.type=='pelam'?'pelam':'dilam');document.getElementById('laal').value=e.laal;document.getElementById('jhortiIn').value=e.jhorti||'';document.getElementById('note').value=e.note||'';document.getElementById('piece').value=e.piece||1;let r=document.getElementById('transRow'+si);if(r)r.scrollIntoView();}
 function addOrder(){
-let shop=document.getElementById('ordShop').value.trim();
-let item=document.getElementById('ordItem').value.trim();
-if(!shop||!item)return alert('Dokan er naam ar ki jinish, 2 toi dao');
-data.orders.unshift({shop:shop,item:item,piece:parseInt(document.getElementById('ordPiece').value)||1,laal:parseFloat(document.getElementById('ordLaal').value)||0,date:document.getElementById('ordDate').value,note:document.getElementById('ordNote').value.trim(),done:false,created:todayLocal()});
-document.getElementById('ordShop').value='';document.getElementById('ordItem').value='';document.getElementById('ordLaal').value='';document.getElementById('ordNote').value='';
+let shop=document.getElementById('ordShop').value;
+let item=document.getElementById('ordItem').value;
+let design=document.getElementById('ordDesign').value.trim();
+if(!shop)return alert('Age Home theke dokan add koro, tarpor order dao');
+fixData();
+if(design&&data.designs.indexOf(design)<0)data.designs.push(design);
+data.orders.unshift({shop:shop,item:item,design:design,piece:parseInt(document.getElementById('ordPiece').value)||1,laal:parseFloat(document.getElementById('ordLaal').value)||0,date:document.getElementById('ordDate').value,note:document.getElementById('ordNote').value.trim(),done:false,created:todayLocal()});
+document.getElementById('ordDesign').value='';document.getElementById('ordLaal').value='';document.getElementById('ordNote').value='';
 save();alert('Order save hoye gelo ✅');}
 function doneOrder(i){data.orders[i].done=!data.orders[i].done;save();}
 function delOrder(i){if(!confirm('Ei order ta muche debo?'))return;data.orders.splice(i,1);save();}
 function renderOrders(){
-if(!data.orders)data.orders=[];
+fixData();
 let pending=data.orders.filter(function(o){return !o.done;}).length;
 let c=document.getElementById('ordCount');if(c)c.innerText=pending;
 let t=document.getElementById('tOrder');if(t)t.innerText=pending+' ta';
-let dl=document.getElementById('shopNames');if(dl)dl.innerHTML=data.shops.map(function(s){return '<option value="'+esc(s.name)+'">';}).join('');
+let sel=document.getElementById('ordShop');
+if(sel){let old=sel.value;sel.innerHTML=data.shops.length?data.shops.map(function(s){return '<option value="'+esc(s.name)+'">'+esc(s.name)+'</option>';}).join(''):'<option value="">Age dokan add koro</option>';if(old)sel.value=old;}
+let dl=document.getElementById('designNames');if(dl)dl.innerHTML=data.designs.map(function(d){return '<option value="'+esc(d)+'">';}).join('');
 let ps=document.getElementById('ordPiece');if(ps&&!ps.options.length){for(let n=1;n<=25;n++)ps.innerHTML+='<option value="'+n+'">'+n+' Piece</option>';}
 let qEl=document.getElementById('ordSearch');let q=qEl?qEl.value.toLowerCase():'';
 let html='';
 data.orders.forEach(function(o,i){
-if(q&&(o.shop+' '+o.item).toLowerCase().indexOf(q)<0)return;
+if(q&&(o.shop+' '+o.item+' '+(o.design||'')).toLowerCase().indexOf(q)<0)return;
 let late=!o.done&&o.date&&o.date<todayLocal();
-html+='<div class="entry" style="'+(o.done?'opacity:.5':'')+'"><span><b>'+esc(o.shop)+'</b> - '+esc(o.item)+'<br><small>'+o.piece+' Piece'+(o.laal?' | '+fmt(o.laal)+' Laal':'')+(o.date?' | 📅 Delivery: '+fmtDate(o.date):'')+(late?' <b class="red">⚠️ Date periye geche!</b>':'')+(o.note?'<br>'+esc(o.note):'')+'</small></span><span style="text-align:right"><button class="mini" style="background:'+(o.done?'#888':'#1e8449')+'" onclick="doneOrder('+i+')">'+(o.done?'↩️ Baki':'✔️ Done')+'</button><br><button class="mini del" onclick="delOrder('+i+')">🗑️ Delete</button></span></div>';});
+html+='<div class="entry" style="'+(o.done?'opacity:.5':'')+'"><span><b>'+esc(o.shop)+'</b> - '+esc(o.item)+(o.design?' ('+esc(o.design)+')':'')+'<br><small>'+o.piece+' Piece'+(o.laal?' | '+fmt(o.laal)+' Laal':'')+(o.date?' | 📅 Delivery: '+fmtDate(o.date):'')+(late?' <b class="red">⚠️ Date periye geche!</b>':'')+(o.note?'<br>'+esc(o.note):'')+'</small></span><span style="text-align:right"><button class="mini" style="background:'+(o.done?'#888':'#1e8449')+'" onclick="doneOrder('+i+')">'+(o.done?'↩️ Baki':'✔️ Done')+'</button><br><button class="mini del" onclick="delOrder('+i+')">🗑️ Delete</button></span></div>';});
 let el=document.getElementById('orderList');if(el)el.innerHTML=html||'Kono order nei.';}
 function openReport(){let rb=document.getElementById('reportBox');rb.style.display=(rb.style.display=='none')?'block':'none';let today=todayLocal(),first=today.slice(0,8)+'01';if(!document.getElementById('fromDate').value)document.getElementById('fromDate').value=first;if(!document.getElementById('toDate').value)document.getElementById('toDate').value=today;}
 function reportHead(title,sub,f,t){return '<div class="rptHead"><h2>'+esc(title)+'</h2>'+(sub?'<p>'+esc(sub)+'</p>':'')+'<p>('+fmtDate(f)+' - '+fmtDate(t)+')</p></div>';}
