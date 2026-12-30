@@ -79,11 +79,33 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 <div style="text-align:center"><div class="grey" style="font-size:12px">You Will Get</div><div class="bal red" id="tPabo">0.00 Laal</div></div>
 </div>
 <div style="text-align:center;font-size:14px">⚖️ Total Jhorti (Sob Dokan): <b style="color:#e67e22" id="tJhorti">0.00 Laal</b></div>
+<div style="text-align:center;font-size:14px;margin-top:6px">📋 Baki Order: <b style="color:#6c3483" id="tOrder">0 ta</b></div>
 </div>
 <div class="card">
 <h2>🏪 Dokan List</h2>
 <input id="shopSearch" autocomplete="off" placeholder="🔍 Dokan khujo - naam likho" oninput="render()">
 <div id="shopList"></div>
+</div>
+</div>
+<div id="pageOrder" style="display:none">
+<div class="card">
+<h2>📋 Notun Order</h2>
+<input id="ordShop" list="shopNames" autocomplete="off" placeholder="Dokan er naam">
+<datalist id="shopNames"></datalist>
+<input id="ordItem" autocomplete="off" placeholder="Ki jinish? Jemon: Chain, Bala, Haar">
+<div class="row">
+<select id="ordPiece"></select>
+<input id="ordLaal" type="number" step="0.01" placeholder="Koto Laal?">
+</div>
+<small>Delivery Date</small>
+<input id="ordDate" type="date">
+<input id="ordNote" autocomplete="off" placeholder="Note - design, size, chalan no.">
+<button onclick="addOrder()">📋 Order Save Koro</button>
+</div>
+<div class="card">
+<h2>⏳ Order List (<span id="ordCount">0</span> ta baki)</h2>
+<input id="ordSearch" autocomplete="off" placeholder="🔍 Order khujo - dokan / jinish" oninput="renderOrders()">
+<div id="orderList"></div>
 </div>
 </div>
 <div id="pageTrans" style="display:none">
@@ -141,12 +163,14 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 </div>
 <div class="bottomNav">
 <button id="navHome" class="sel" onclick="showPage('Home')"><span>🏠</span>Home</button>
+<button id="navOrder" onclick="showPage('Order')"><span>📋</span>Order</button>
 <button id="navTrans" onclick="showPage('Trans')"><span>📒</span>Transaction</button>
 <button id="navDash" onclick="showPage('Dash')"><span>📊</span>Dashboard</button>
 </div>
 </div>
 <script>
 let data=JSON.parse(localStorage.getItem('sonaKhata')||'{"shops":[]}');
+if(!data.orders)data.orders=[];
 let current=null,currentTrans=null,calcVal='',calcTarget='laal',editing=null,showAllTrans=false;
 let cloudURL=(localStorage.getItem('sonaCloudURL')||'').replace(/\/$/,'');
 let cloudKey=localStorage.getItem('sonaCloudKey')||'';
@@ -156,7 +180,7 @@ function bn2en(s){return String(s||'').replace(/[০১২৩৪৫৬৭৮৯]
 function todayLocal(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function cloudStatus(t){document.getElementById('cloudStatus').innerText=t;document.getElementById('cloudMini').innerText=t;}
 function shopTime(s){if(s.lastActive)return s.lastActive;let e=s.entries&&s.entries[0];if(e&&entryDate(e))return new Date(entryDate(e)+'T00:00:00').getTime();return 0;}
-function showPage(p){['Home','Trans','Dash'].forEach(function(x){document.getElementById('page'+x).style.display=(x==p)?'block':'none';document.getElementById('nav'+x).classList.toggle('sel',x==p);});window.scrollTo(0,0);}
+function showPage(p){['Home','Order','Trans','Dash'].forEach(function(x){document.getElementById('page'+x).style.display=(x==p)?'block':'none';document.getElementById('nav'+x).classList.toggle('sel',x==p);});window.scrollTo(0,0);}
 function openAddShop(){document.getElementById('addShopModal').style.display='flex';}
 function closeAddShop(){document.getElementById('addShopModal').style.display='none';}
 async function cloudPath(){if(!cloudURL||!cloudKey)return '';let buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sonaKhata:'+cloudKey));let hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');return cloudURL+'/sonaKhata/'+hex+'.json';}
@@ -167,7 +191,7 @@ if(!cloudURL||!cloudKey)return alert('Database URL ar Cloud Key 2 toi dao');
 if(cloudURL.indexOf('https://')!==0)return alert('URL ta https:// diye suru hote hobe');
 localStorage.setItem('sonaCloudURL',cloudURL);localStorage.setItem('sonaCloudKey',cloudKey);cloudStatus('☁️ Cloud check korchi...');
 try{let r=await fetch(await cloudPath());let res=await r.json();
-if(res&&res.data&&res.data.shops&&localIsEmpty()){data=res.data;localStorage.setItem('sonaKhata',JSON.stringify(data));localStorage.setItem('sonaKhataTime',res.updated||Date.now());current=null;currentTrans=null;editing=null;render();cloudStatus('☁️ Cloud theke purono data fire eseche ✅');alert('Cloud theke tomar purono sob data fire eseche ✅');}
+if(res&&res.data&&res.data.shops&&localIsEmpty()){data=res.data;if(!data.orders)data.orders=[];localStorage.setItem('sonaKhata',JSON.stringify(data));localStorage.setItem('sonaKhataTime',res.updated||Date.now());current=null;currentTrans=null;editing=null;render();cloudStatus('☁️ Cloud theke purono data fire eseche ✅');alert('Cloud theke tomar purono sob data fire eseche ✅');}
 else if(!res&&localIsEmpty()){cloudStatus('⚠️ Cloud e data pelam na - password thik ache kina dekho');alert('Cloud e kono data pelam na. Password ta thik likhecho kina dekho.');}
 else{cloudStatus('☁️ Cloud connect hoye gelo ✅');cloudSave(true);}
 }catch(e){cloudStatus('⚠️ Cloud connect holo na - net / URL check koro');}}
@@ -181,7 +205,7 @@ if(!res||!res.data||!res.data.shops){cloudStatus('☁️ Cloud e kono data nei')
 let localTime=parseInt(localStorage.getItem('sonaKhataTime')||'0');
 if(!manual&&res.updated&&res.updated<=localTime){cloudStatus('☁️ Cloud e notun kichu nei');return;}
 if(manual&&!confirm('Cloud er data diye ekhon kar data bodle jabe. Pakka?'))return;
-data=res.data;current=null;currentTrans=null;editing=null;localStorage.setItem('sonaKhataTime',res.updated||Date.now());localStorage.setItem('sonaKhata',JSON.stringify(data));render();cloudStatus('☁️ Cloud theke data chole eseche ✅');if(manual)alert('Cloud theke sob data chole eseche ✅');
+data=res.data;if(!data.orders)data.orders=[];current=null;currentTrans=null;editing=null;localStorage.setItem('sonaKhataTime',res.updated||Date.now());localStorage.setItem('sonaKhata',JSON.stringify(data));render();cloudStatus('☁️ Cloud theke data chole eseche ✅');if(manual)alert('Cloud theke sob data chole eseche ✅');
 }catch(e){cloudStatus('⚠️ Cloud theke ana gelo na');}}
 function sharePayload(s){let o={};o.name=s.name;o.phone=s.phone||'';o.entries=s.entries;o.updated=Date.now();return o;}
 async function pushShare(s){if(!cloudURL||!s.shareId)return false;try{let r=await fetch(cloudURL+'/sonaKhataShare/'+s.shareId+'.json',{method:'PUT',body:JSON.stringify(sharePayload(s))});return r.ok;}catch(e){return false;}}
@@ -221,7 +245,7 @@ v.innerHTML='<h1>🏭 Sona Khata</h1><div class="card"><h2 style="text-align:cen
 return true;}
 function save(){localStorage.setItem('sonaKhata',JSON.stringify(data));localStorage.setItem('sonaKhataTime',Date.now());render();cloudSave(false);updateShares();}
 function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='sona-khata-backup-'+todayLocal()+'.json';a.click();alert('Backup file download hoye gelo ✅');}
-function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=function(){try{let d=JSON.parse(r.result);if(!d.shops)throw 0;if(!confirm('Restore korle backup er data chole asbe. Pakka?'))return;data=d;current=null;currentTrans=null;editing=null;save();alert('Backup restore hoye gelo ✅');}catch(e){alert('Ei file ta thik backup file na');}};r.readAsText(f);ev.target.value='';}
+function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=function(){try{let d=JSON.parse(r.result);if(!d.shops)throw 0;if(!confirm('Restore korle backup er data chole asbe. Pakka?'))return;data=d;if(!data.orders)data.orders=[];current=null;currentTrans=null;editing=null;save();alert('Backup restore hoye gelo ✅');}catch(e){alert('Ei file ta thik backup file na');}};r.readAsText(f);ev.target.value='';}
 function setType(t){document.getElementById('etype').value=t;document.getElementById('optGave').classList.toggle('sel',t=='dilam');document.getElementById('optGot').classList.toggle('sel',t=='pelam');document.getElementById('laal').placeholder=(t=='dilam')?'Koto Laal Dilam?':'Koto Laal Pelam?';document.getElementById('jhortiWrap').innerText=(t=='dilam')?'Jhorti dile Total Jhorti barbe':'Jhorti dile Total Jhorti kombe, You Will Give barbe';}
 function openShop(i){current=(current===i)?null:i;editing=null;render();if(current!==null){let r=document.getElementById('shopRow'+current);if(r)r.scrollIntoView();}}
 function openTrans(i){currentTrans=(currentTrans===i)?null:i;editing=null;showAllTrans=false;render();if(currentTrans!==null){let r=document.getElementById('transRow'+currentTrans);if(r)r.scrollIntoView();}}
@@ -251,6 +275,29 @@ function cancelEdit(){editing=null;render();}
 function deleteShop(){if(!confirm('Ei dokan er sob hisab muche jabe, pakka?'))return;data.shops.splice(currentTrans,1);current=null;currentTrans=null;editing=null;save();}
 function delEntry(si,ei){if(!confirm('Ei entry ta muche debo?'))return;data.shops[si].entries.splice(ei,1);editing=null;save();}
 function editEntry(si,ei){editing={si:si,ei:ei};currentTrans=si;render();let e=data.shops[si].entries[ei];setType(e.type=='pelam'?'pelam':'dilam');document.getElementById('laal').value=e.laal;document.getElementById('jhortiIn').value=e.jhorti||'';document.getElementById('note').value=e.note||'';document.getElementById('piece').value=e.piece||1;let r=document.getElementById('transRow'+si);if(r)r.scrollIntoView();}
+function addOrder(){
+let shop=document.getElementById('ordShop').value.trim();
+let item=document.getElementById('ordItem').value.trim();
+if(!shop||!item)return alert('Dokan er naam ar ki jinish, 2 toi dao');
+data.orders.unshift({shop:shop,item:item,piece:parseInt(document.getElementById('ordPiece').value)||1,laal:parseFloat(document.getElementById('ordLaal').value)||0,date:document.getElementById('ordDate').value,note:document.getElementById('ordNote').value.trim(),done:false,created:todayLocal()});
+document.getElementById('ordShop').value='';document.getElementById('ordItem').value='';document.getElementById('ordLaal').value='';document.getElementById('ordNote').value='';
+save();alert('Order save hoye gelo ✅');}
+function doneOrder(i){data.orders[i].done=!data.orders[i].done;save();}
+function delOrder(i){if(!confirm('Ei order ta muche debo?'))return;data.orders.splice(i,1);save();}
+function renderOrders(){
+if(!data.orders)data.orders=[];
+let pending=data.orders.filter(function(o){return !o.done;}).length;
+let c=document.getElementById('ordCount');if(c)c.innerText=pending;
+let t=document.getElementById('tOrder');if(t)t.innerText=pending+' ta';
+let dl=document.getElementById('shopNames');if(dl)dl.innerHTML=data.shops.map(function(s){return '<option value="'+esc(s.name)+'">';}).join('');
+let ps=document.getElementById('ordPiece');if(ps&&!ps.options.length){for(let n=1;n<=25;n++)ps.innerHTML+='<option value="'+n+'">'+n+' Piece</option>';}
+let qEl=document.getElementById('ordSearch');let q=qEl?qEl.value.toLowerCase():'';
+let html='';
+data.orders.forEach(function(o,i){
+if(q&&(o.shop+' '+o.item).toLowerCase().indexOf(q)<0)return;
+let late=!o.done&&o.date&&o.date<todayLocal();
+html+='<div class="entry" style="'+(o.done?'opacity:.5':'')+'"><span><b>'+esc(o.shop)+'</b> - '+esc(o.item)+'<br><small>'+o.piece+' Piece'+(o.laal?' | '+fmt(o.laal)+' Laal':'')+(o.date?' | 📅 Delivery: '+fmtDate(o.date):'')+(late?' <b class="red">⚠️ Date periye geche!</b>':'')+(o.note?'<br>'+esc(o.note):'')+'</small></span><span style="text-align:right"><button class="mini" style="background:'+(o.done?'#888':'#1e8449')+'" onclick="doneOrder('+i+')">'+(o.done?'↩️ Baki':'✔️ Done')+'</button><br><button class="mini del" onclick="delOrder('+i+')">🗑️ Delete</button></span></div>';});
+let el=document.getElementById('orderList');if(el)el.innerHTML=html||'Kono order nei.';}
 function openReport(){let rb=document.getElementById('reportBox');rb.style.display=(rb.style.display=='none')?'block':'none';let today=todayLocal(),first=today.slice(0,8)+'01';if(!document.getElementById('fromDate').value)document.getElementById('fromDate').value=first;if(!document.getElementById('toDate').value)document.getElementById('toDate').value=today;}
 function reportHead(title,sub,f,t){return '<div class="rptHead"><h2>'+esc(title)+'</h2>'+(sub?'<p>'+esc(sub)+'</p>':'')+'<p>('+fmtDate(f)+' - '+fmtDate(t)+')</p></div>';}
 async function makePDF(areaId){
@@ -354,8 +401,9 @@ if(currentTrans===i){thtml+='<div style="border:1px solid #eee;border-radius:10p
 +'<button class="linkBtn" onclick="makeShareLink()">🔗 Ei Dokan er Link Banao</button><div class="row"><button class="rptBtn" onclick="openReport()">📊 Report</button><button class="small del" onclick="deleteShop()">Ei Dokan Delete</button></div>'+reportBoxHtml()+'</div>';}}});
 document.getElementById('shopList').innerHTML=html||'Kono dokan nei. + button chap diye add koro.';
 document.getElementById('transList').innerHTML=thtml||'Kono dokan nei.';
-document.getElementById('tDebo').innerText=fmt(td)+' Laal';document.getElementById('tPabo').innerText=fmt(tp)+' Laal';document.getElementById('tJhorti').innerText=fmt(tj)+' Laal';}
-(function(){let today=todayLocal();document.getElementById('allFrom').value=today.slice(0,8)+'01';document.getElementById('allTo').value=today;})();
+document.getElementById('tDebo').innerText=fmt(td)+' Laal';document.getElementById('tPabo').innerText=fmt(tp)+' Laal';document.getElementById('tJhorti').innerText=fmt(tj)+' Laal';
+renderOrders();}
+(function(){let today=todayLocal();document.getElementById('allFrom').value=today.slice(0,8)+'01';document.getElementById('allTo').value=today;document.getElementById('ordDate').value=today;})();
 document.getElementById('cloudURL').value=cloudURL;document.getElementById('cloudKey').value=cloudKey;
 loadShareView().then(function(isShare){
 if(isShare)return;
